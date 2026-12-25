@@ -2,7 +2,7 @@
 from bl import *
 import time
 W=[('tufulatuna','طفولتنا','G'),('murahaqa','المراهقة','G'),('shababuna','شبابنا','G'),('kuhula','الكهولة','G'),('kuhulatuna','كهولتنا','G'),('shaykhukha','الشيخوخة','G'),('matat','ماتت','R'),('mat','مات','R'),('sanamut','سنموت','R'),('almawt','الموت','R'),
- ('bikul','بكل ما','G'),('yamlik','يملك','G'),('yatamannah','يتمناه','B'),('fi','في','R'),('quburihim','قبورهم','R'),('anta','أنت','B'),('tastati','تستطيع','B'),('filah','فعله','G'),('ashtari','يشتري','G'),('hayat','الحياة','G')]
+ ('bikul','بكل ما','G'),('yamlik','يملك','G'),('yatamannah','يتمناه','B'),('fi','في','R'),('quburihim','قبورهم','R'),('anta','أنت','B'),('tastati','تستطيع','B'),('filah','فعله','G'),('ashtari','يشتري','G'),('hayat','الحياة','G'),('alan','الآن','G')]
 def go(out,names=None,n=8,spp=24):
     for nm,tx,c in W:
         if names and nm not in names: continue

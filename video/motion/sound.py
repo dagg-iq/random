@@ -22,9 +22,9 @@ def loop(p,d,a=0,l=None):
 # ---- الكلام
 P=lambda a,b:lvl(comp(fl(ld('pod/ep.mp3',a,b-a),80,'high')),-19)
 put('v',P(971.80,987.27),3.35,0,.03,.1); put('v',P(1206.22,1212.82),21.57,0,.03,.1); put('v',P(5452.20,5458.62),56.0,0,.03,.1)
-q=ld('lib/rec/Malek*.wav',134.3,24.05);q=lvl(comp(fl(fl(q,110,'high'),3900,'low',4)),-19.5)   # شوشة، إذاعة القاهرة
+q=ld('lib/rec/Malek*.wav',134.3,24.05);q=fl(fl(q,130,'high'),3900,'low',4);q=lvl(comp(comp(q+.55*fl(q,(1500,3400),'band')-.22*fl(q,(180,380),'band'))),-17.6)   # شوشة، إذاعة القاهرة
 n=int(3.2*SR);ir=rng.normal(size=(n,2))*np.exp(-np.arange(n)/SR*2.1)[:,None];ir=fl(fl(ir,3000,'low'),220,'high');ir/=np.sqrt((ir**2).sum(0))
-q2=np.concatenate([q,np.zeros((SR*3,2))]);w=np.stack([fftconvolve(q2[:,c],ir[:,c])[:len(q2)] for c in(0,1)],1);put('v',q2+.20*w,31.0,0,.05,.5)
+q2=np.concatenate([q,np.zeros((SR*3,2))]);w=np.stack([fftconvolve(q2[:,c],ir[:,c])[:len(q2)] for c in(0,1)],1);put('v',q2+.13*w,31.0,0,.05,.5)
 # ---- الموسيقى: مقطوعة واحدة، تصمت عند الموت وترجع مع الشعر
 M=ld('lib/mus/*Lamentation.mp3',0,80);M=lvl(M,-24.5)
 put('m',M[:int(25.0*SR)],2.6,0,2.5,.25); put('m',M[int(25.0*SR):int(25.0*SR)+int(32*SR)],33.2,1.5,3.5,5.0)
@@ -39,14 +39,14 @@ while k<len(e):
 print('page hits',[round(o/SR,2) for o in on])
 hit=lvl(ld('lib/sfx/R29-27*'),-16);h=np.abs(hit).max(1);h0=max(0,int(np.argmax(h>.4*h.max()))-400);hit=fl(hit[h0:h0+int(1.6*SR)],900,'low')
 for j,t in enumerate((4.18,9.48,13.02)):
-    o=max(0,on[j%len(on)]-int(.05*SR));put('x',lvl(pg[o:o+int(.7*SR)],-21),t-.03,0,.005,.25);put('x',hit,t,-3,.002,.9)
+    put('x',hit,t,-3,.002,.9)
 put('x',lvl(ld('lib/sfx/R10-26*',.2,5.0),-31),16.9,0,.4,2.2)
 put('x',lvl(ld('lib/sfx/R17-51*',1,6.5),-32),20.9,0,.8,1.6)
 bl=lvl(ld('lib/sfx/R04-59*',0,7),-29);put('x',bl,22.62,0,.002,3)
 for j,t in enumerate((25.72,26.2,26.75)): o=max(0,on[(j+1)%len(on)]-int(.04*SR));put('x',lvl(pg[o:o+int(.5*SR)],-26),t,0,.005,.2)
 put('x',lvl(ld('lib/sfx/R09-61*',.5,2.2),-30),26.95,0,.15,.02)
 wn=fl(fl(rng.normal(size=(int(27*SR),2)),420,'low'),90,'high');t=np.arange(len(wn))/SR;wn*=(.55+.3*np.sin(t*.55)+.15*np.sin(t*1.31+1))[:,None];put('x',lvl(wn,-34),29.6,0,2.5,3)
-put('x',lvl(ld('lib/sfx/R25-11*',20,3.2),-25),59.75,0,.25,.03)
+put('x',lvl(ld('lib/sfx/R25-11*',20,2.25),-25),60.45,0,.45,.35)
 # ---- طبقة الموشن: اندفاعات وضربات من تسجيلات النار والرمل والأجراس نفسها
 fw=ld('lib/sfx/R09-57*');e=np.convolve(np.abs(fw).max(1),np.ones(4800)/4800,'same');pk=[]
 for _ in range(4): c=int(np.argmax(e));pk.append(c);e[max(0,c-SR):c+SR]=0
@@ -67,7 +67,12 @@ rise(26.95,.9,3)
 whoosh(27.98,.45,-24,2,150,2500)
 v=np.abs(fl(B['x'][:int(3.4*SR)],120,'low')).max(1)
 # ---- المزج
-env=fl(np.abs(B['v']).max(1),5,'low',1);d=1/(1+5*np.clip(env,0,1));mus=B['m']*d[:,None];o=(B['v']+mus+B['x']*(d**.5)[:,None])[:N]
+env=fl(np.abs(B['v']).max(1),5,'low',1);d=1/(1+5*np.clip(env,0,1));mus=B['m']*d[:,None]
+tt_=np.arange(len(mus))/SR;pm=np.interp(tt_,[31,33.5,54.6,56.2],[0,1,1,0])                       # مشهد مالك بن الريب
+sp=np.abs(B['v']).max(1)>.035;hold=np.convolve(sp[::480].astype(float),np.ones(90),'same')>0;hold=np.interp(np.arange(len(mus)),np.arange(len(hold))*480,hold.astype(float));hold=np.clip(fl(hold,1.1,'low',1),0,1)
+mus*=np.interp(tt_,[0,3.2,3.6,20,21,55.8,56,62,63],[1,1,.8,.8,.85,.85,.8,.8,1])[:,None];mid=fl(mus,(900,3600),'band');mus=mus-(.62*pm*hold)[:,None]*mid                                     # فراغ في تردد الكلام
+lv=np.sqrt(np.maximum(fl((mus**2).mean(1),1.2,'low',1),1e-10));tg=10**(-37/20);g1=np.minimum(1,(tg/lv)**.85);g2=10**(-4.5/20);mus=mus*(1+pm*(hold*g1+(1-hold)*g2-1))[:,None]
+o=(B['v']+mus+B['x']*(d**.5)[:,None])[:N]
 T=np.arange(N)/SR;g=np.interp(T,[0,28.12,28.16,29.5,29.6,66.1,66.13,DUR],[1,1,0,0,1,1,0,0]);o*=g[:,None]
 L=pyln.Meter(SR).integrated_loudness(o);o*=10**((-15-L)/20);th=.70;o=np.where(np.abs(o)>th,np.sign(o)*(th+(1-th)*np.tanh((np.abs(o)-th)/(1-th))*.6),o)
 wavfile.write(sys.argv[2],SR,(o*32767).astype(np.int16));print('ok',round(L,1),np.abs(o).max())
