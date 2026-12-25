@@ -1,0 +1,54 @@
+"""«يوم واحد»: كل الأصوات تسجيلات حقيقية، لا توليد (عدا هواء خفيف). python3 sound.py <مجلد المواد> <out.wav>"""
+import numpy as np,librosa,sys,glob
+from scipy.signal import butter,sosfilt,fftconvolve
+from scipy.io import wavfile
+import pyloudnorm as pyln
+S=sys.argv[1];SR=48000;DUR=67.0;N=int(DUR*SR);rng=np.random.default_rng(3)
+B={k:np.zeros((N+SR*4,2)) for k in('v','m','x')}
+def ld(p,a=0,d=None):
+    y,_=librosa.load(glob.glob(f'{S}/{p}')[0],sr=SR,mono=False,offset=a,duration=d);return np.stack([y,y],1) if y.ndim==1 else y.T
+def fl(x,f,k,o=2): return sosfilt(butter(o,f,k,fs=SR,output='sos'),x,axis=0)
+def fade(x,i,o):
+    x=x.copy();a,b=int(i*SR),int(o*SR);x[:a]*=np.linspace(0,1,a)[:,None]**1.5;x[len(x)-b:]*=np.linspace(1,0,b)[:,None]**1.5;return x
+def put(b,x,t,db=0,i=.01,o=.05):
+    x=fade(x,i,o);k=int(t*SR);n=min(len(x),len(B[b])-k);B[b][k:k+n]+=x[:n]*10**(db/20)
+def lvl(x,db): m=x.mean(1);r=np.sqrt((m[np.abs(m)>.02*np.abs(m).max()]**2).mean());return x*10**(db/20)/r
+def comp(x):
+    e=np.sqrt(np.maximum(fl((x**2).mean(1),10,'low',1),1e-9));return x*(np.minimum(3,.12/np.maximum(e,.03))**.4)[:,None]
+def loop(p,d,a=0,l=None):
+    y=ld(p,a,l);c=int(.4*SR);out=y
+    while len(out)<d*SR: out=np.concatenate([out[:-c],out[-c:]*np.linspace(1,0,c)[:,None]+y[:c]*np.linspace(0,1,c)[:,None],y[c:]])
+    return out[:int(d*SR)]
+# ---- الكلام
+P=lambda a,b:lvl(comp(fl(ld('pod/ep.mp3',a,b-a),80,'high')),-19)
+put('v',P(971.80,987.27),3.35,0,.03,.1); put('v',P(1206.22,1212.82),21.57,0,.03,.1); put('v',P(5452.20,5458.62),56.0,0,.03,.1)
+q=ld('lib/rec/Malek*.wav',134.3,24.05);q=lvl(comp(fl(fl(q,110,'high'),3900,'low',4)),-19.5)   # شوشة، إذاعة القاهرة
+n=int(3.2*SR);ir=rng.normal(size=(n,2))*np.exp(-np.arange(n)/SR*2.1)[:,None];ir=fl(fl(ir,3000,'low'),220,'high');ir/=np.sqrt((ir**2).sum(0))
+q2=np.concatenate([q,np.zeros((SR*3,2))]);w=np.stack([fftconvolve(q2[:,c],ir[:,c])[:len(q2)] for c in(0,1)],1);put('v',q2+.20*w,31.0,0,.05,.5)
+# ---- الموسيقى: مقطوعة واحدة، تصمت عند الموت وترجع مع الشعر
+M=ld('lib/mus/*Lamentation.mp3',0,80);M=lvl(M,-29)
+put('m',M[:int(25.0*SR)],2.6,0,2.5,.25); put('m',M[int(25.0*SR):int(25.0*SR)+int(32*SR)],33.2,1.5,3.5,5.0)
+# ---- المؤثرات
+hb=lvl(ld('lib/sfx/R15-45*',0,17),-19); put('x',hb[:int(3.6*SR)],.25,0,.05,.8); put('x',hb[:int(3.4*SR)],62.7,-1,.1,.03)
+ck=lvl(loop('lib/sfx/R20-16*',17,1,30),-33); put('x',ck,4.0,0,1.5,.8)
+ck2=lvl(loop('lib/sfx/R28-23*',5.2,1,30),-29); put('x',ck2,22.9,0,.8,.02)
+pg=ld('lib/sfx/R17-54*'); e=np.abs(pg).max(1);on=[];k=0
+while k<len(e):
+    if e[k]>.35*e.max(): on.append(k);k+=int(.9*SR)
+    else: k+=200
+print('page hits',[round(o/SR,2) for o in on])
+hit=lvl(ld('lib/sfx/R29-27*'),-16);h=np.abs(hit).max(1);h0=max(0,int(np.argmax(h>.4*h.max()))-400);hit=fl(hit[h0:h0+int(1.6*SR)],900,'low')
+for j,t in enumerate((4.18,9.48,13.02)):
+    o=max(0,on[j%len(on)]-int(.05*SR));put('x',lvl(pg[o:o+int(.7*SR)],-21),t-.03,0,.005,.25);put('x',hit,t,-3,.002,.9)
+put('x',lvl(ld('lib/sfx/R10-26*',.2,5.0),-31),16.9,0,.4,2.2)
+put('x',lvl(ld('lib/sfx/R17-51*',1,6.5),-32),20.9,0,.8,1.6)
+bl=lvl(ld('lib/sfx/R04-59*',0,7),-29);put('x',bl,22.62,0,.002,3)
+for j,t in enumerate((25.72,26.2,26.75)): o=max(0,on[(j+1)%len(on)]-int(.04*SR));put('x',lvl(pg[o:o+int(.5*SR)],-26),t,0,.005,.2)
+put('x',lvl(ld('lib/sfx/R09-61*',.5,2.2),-30),26.95,0,.15,.02)
+wn=fl(fl(rng.normal(size=(int(27*SR),2)),420,'low'),90,'high');t=np.arange(len(wn))/SR;wn*=(.55+.3*np.sin(t*.55)+.15*np.sin(t*1.31+1))[:,None];put('x',lvl(wn,-38),29.6,0,2.5,3)
+put('x',lvl(ld('lib/sfx/R25-11*',20,3.2),-25),59.75,0,.25,.03)
+# ---- المزج
+env=fl(np.abs(B['v']).max(1),5,'low',1);d=1/(1+5*np.clip(env,0,1));mus=B['m']*d[:,None];o=(B['v']+mus+B['x']*(d**.5)[:,None])[:N]
+T=np.arange(N)/SR;g=np.interp(T,[0,28.12,28.16,29.5,29.6,66.1,66.13,DUR],[1,1,0,0,1,1,0,0]);o*=g[:,None]
+L=pyln.Meter(SR).integrated_loudness(o);o*=10**((-15-L)/20);th=.70;o=np.where(np.abs(o)>th,np.sign(o)*(th+(1-th)*np.tanh((np.abs(o)-th)/(1-th))*.6),o)
+wavfile.write(sys.argv[2],SR,(o*32767).astype(np.int16));print('ok',round(L,1),np.abs(o).max())
