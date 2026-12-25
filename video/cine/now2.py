@@ -9,7 +9,7 @@ def scene(t):
         a,_=D2.back(t);a=a*(.80-.12*ss(t,56,57));a=a*(1-.35*np.exp(-(((GX/W-.70)/.30)**2+((GY/H-.42)/.34)**2))*ss(t,56,56.5))[...,None]
         dim=ss(t,59.45,59.75);p,m=N0.man(t);q=ss(t,55.65,56.1);a=a*(1-(m*q)[...,None])+p*(m*q)[...,None]
         if t<57.7: a=small(a,t,[('هذا',56.05),('الذي',56.82)],.70,.42,150,57.35,center=True,k='a')
-        a=big(a,'yatamannah',t,57.45,.70,.42,.44,58.42,gl=.06,col=BONE);a=big(a,'fi',t,58.46,.70,.25,.13,59.50,gl=.10,col=RED);a=big(a,'quburihim',t,58.72,.70,.52,.46,59.50,gl=.16,col=RED)
+        a=big(a,'yatamannah',t,57.45,.725,.42,.41,58.42,gl=.06,col=BONE);a=big(a,'fi',t,58.46,.735,.23,.13,59.50,gl=.10,col=RED);a=big(a,'quburihim',t,58.72,.735,.50,.40,59.50,gl=.16,col=RED)
         a=a*(1-.95*dim)
         if t>=59.93: a=big(a,'anta',t,59.98,.5,.5,.46,60.30,gl=.20,col=AMB,slam=True);d=max(0,t-59.98);k.update(ab=1.4+10*np.exp(-d*7),flash=.18*np.exp(-d*14)*(t>59.98),shake=10*np.exp(-d*9))
         return a,k
@@ -21,5 +21,5 @@ def scene(t):
         a=big(a,'tastati',t,60.92,.665,.80,.38,gl=.10);a=big(a,'filah',t,61.62,.285,.80,.26,gl=.22)
         d=min([t-x for x in(60.92,61.62) if t>=x] or [9]);k.update(ab=1.4+6*np.exp(-d*8),shake=5*np.exp(-d*9),flash=.18*np.exp(-(t-60.86)*10));return a,k
     b=float(HB[min(len(HB)-1,int(t*30))]);a=np.zeros((H,W,3),f32)+f32([.010,.009,.010]);u=ss(t,63.0,63.7);on=t<66.1;im,bx=plate('v/title')
-    L=np.exp(-(((GX-W/2)/W)**2/.05+((GY-H*.5)/H)**2/.05));a=a+(L*(.03+.20*b))[...,None]*f32([1,.55,.25]);p=stamp(im,bx,W/2,H*.48,W*.50*(1+.018*b+.004*(t-63)));a=lay(a,p,u,0,.08+.45*b,AMB,dark=.85+.75*b)
+    L=np.exp(-(((GX-W/2)/W)**2/.05+((GY-H*.5)/H)**2/.05));a=a+(L*(.03+.20*b))[...,None]*f32([1,.55,.25]);p=stamp(im,bx,W/2,H*.48,W*.50*(1+.018*b+.004*(t-63)));a=lay(a,p,u,0,.08+.40*b,AMB,dark=.72+.55*b)
     return a*on,dict(ab=1+6*b,shake=0,grain=.03 if on else 0)

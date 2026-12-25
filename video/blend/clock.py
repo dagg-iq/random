@@ -32,7 +32,7 @@ def dial(y,R,m,mn,rot,num=True):                          # ميناء: طوق �
         a=math.radians(i*6);L=.085 if i%5==0 else .045;w=.016 if i%5==0 else .006;x=[(-w*R,0),(w*R,0),(w*R,L*R),(-w*R,L*R)];o=ring('t',x,.05,mn);o.parent=E;o.rotation_euler=(math.pi/2,a,0);r=R*.94-L*R;o.location=(r*math.sin(a),0,r*math.cos(a))
     if num:
         for i in range(1,13):
-            a=math.radians(i*30);t=text(str(i).translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩')),mn,'a',R*.155,.10,.02,res=2);t.parent=E;t.location=(R*.785*math.sin(a),-.02,R*.785*math.cos(a));t['num']=1;t.rotation_euler=(math.pi/2,-rot,0)
+            a=math.radians(i*30);t=text(str(i)[::-1].translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩')),mn,'a',R*.155,.10,.02,res=2);t.parent=E;t.location=(R*.785*math.sin(a),-.02,R*.785*math.cos(a));t['num']=1;t.rotation_euler=(math.pi/2,-rot,0)
     E.location=(0,y,0);E.rotation_euler=(0,rot,0);return E
 def hand(E,L,w,m,a):
     P=[(-w,-.18*L),(w,-.18*L),(w*.9,0),(w*1.5,.55*L),(w*1.9,.70*L),(0,L),(-w*1.9,.70*L),(-w*1.5,.55*L),(-w*.9,0)];o=ring('hand',P,.05,m,[circ(w*.45,24)]);o.location=(0,E-.16,0);o.rotation_euler=(math.pi/2,a,0);return o

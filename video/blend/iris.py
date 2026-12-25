@@ -54,7 +54,7 @@ if __name__=='__main__':
     # الساعة في عمق البؤبؤ
     gd=GOLD();lathe('well',lambda u:(.36,-.05-.5*u),mat('w',(.01,.008,.006),.4,.5),k=6);bd=lathe('dial',lambda u:(.0001+.355*u,-.30),brushed('dk',(.05,.04,.035),1.,.4,grime=.5),k=4)
     for i in range(60): a=math.radians(6*i);L=.030 if i%5==0 else .014;w=.0055 if i%5==0 else .0022;r=.345-L;o=ring('t',[(-w,0),(w,0),(w,L),(-w,L)],.012,gd);o.data.bevel_depth=.001;o.rotation_euler=(0,0,-a);o.location=(r*math.sin(a),r*math.cos(a),-.285)
-    for i in range(1,13): a=math.radians(30*i);x=text(str(i).translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩')),gd,'a',.075,.10,.014,res=2);x.rotation_euler=(0,0,0);x.location=(.268*math.sin(a),.268*math.cos(a),-.285)
+    for i in range(1,13): a=math.radians(30*i);x=text(str(i)[::-1].translate(str.maketrans('0123456789','٠١٢٣٤٥٦٧٨٩')),gd,'a',.075,.10,.014,res=2);x.rotation_euler=(0,0,0);x.location=(.268*math.sin(a),.268*math.cos(a),-.285)
     o=ring('r',circ(.356),.03,gd,[circ(.347)]);o.data.bevel_depth=.002;o.rotation_euler=(0,0,0);o.location=(0,0,-.27)
     sk=mat('skin',(.42,.27,.21),0,.42,bump=.55,scale=34.);sk.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value=.12
     lid(1,sk,1.02,.03);lid(-1,sk,.93,-.03);hr=mat('hair',(.010,.007,.006),0,.35);lashes(1,1.02,120,1.05,hr);lashes(-1,.93,80,.52,hr)

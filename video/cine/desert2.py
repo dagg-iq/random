@@ -53,7 +53,7 @@ def verse(a,t):
             if t>=b-.05: p=x0-l0-(l1-l0)*u-(70 if u>=1 and w==ws[-1][0] else 10)
         im,bx=plate('v/'+pn);h=(bx[3]-bx[1])*tot/(bx[2]-bx[0]);cy=max(H*y,h/2+40);L=stamp(im,bx,cx,cy,tot*(1+.0025*(t-ws[0][1])))
         r=cl((GX-p)/85);r=r*r*(3-2*r);L=L*r[...,None];m=L[...,3];ink=np.exp(-((GX-p-40)/60)**2)*m*(t<ws[-1][2]);sh=cv2.GaussianBlur(m,(0,0),9);q=max(0,(t-t1)/(.5 if t1<37 else 1.05))
-        L=L*f32([1.35,1.35,1.35,1]);L[...,:3]+=(ink*.9)[...,None]*AMB;ed=None
+        L=sheen(L,t-ws[0][1]);L[...,:3]+=(ink*.9)[...,None]*AMB;ed=None
         if q>0: L,ed=sand(L,min(1,q),dx=760,dy=-170,seed=21);sh=sh*max(0,1-1.6*q)
         a=a*(1-.55*sh)[...,None];a=blendp(a,L);a=a+(glow(L[...,3],34)*.13+ink*.5)[...,None]*AMB
         if ed is not None: a=a+(ed*m)[...,None]*AMB*.6
@@ -61,5 +61,5 @@ def verse(a,t):
 def scene(t):
     a,d=back(t);a=a*ss(t,29.6,31.4)
     if t<33.95:
-        e=ss(t,33.3,33.9);u=ss(t,29.75,30.5);im,b=plate('v/malik');a=lay(a,stamp(im,b,W*.40,H*.80+18*(1-u),W*.30,0,9*(1-u))*f32([1.3,1.3,1.3,1]),u*(1-e),.7);a=small(a,t,[('وهو',30.2),('يحتضر',30.35)],.40,.945,46,33.3,center=True,col=f32([.72,.72,.76]))
+        e=ss(t,33.3,33.9);u=ss(t,29.75,30.5);im,b=plate('v/malik');a=lay(a,stamp(im,b,W*.40,H*.80+18*(1-u),W*.30,0,9*(1-u)),u*(1-e),.7);a=small(a,t,[('وهو',30.2),('يحتضر',30.35)],.40,.945,46,33.3,center=True,col=f32([.72,.72,.76]))
     return verse(a,t),dict(ab=1.,bloom=.35)

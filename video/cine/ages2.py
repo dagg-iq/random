@@ -3,11 +3,12 @@ from kit import *
 import kit,ages as G_
 A=G_.A
 for k,(z,c) in enumerate(((1.0,(.40,.40)),(1.52,(.70,.38)),(1.0,(.50,.60)),(1.42,(.665,.37)))): A[k]['z']=z;A[k]['c']=c
+A[2].update(o=17.,v=.135)
 #      لوحة، زمن، خروج، مركز س، ص، عرض
-WD=[[('tufulatuna',3.42,99,.665,.41,.56)],[('murahaqa',6.52,8.60,.50,.79,.56),('shababuna',8.72,99,.50,.79,.50)],[('kuhula',11.05,12.20,.50,.80,.54),('kuhulatuna',12.32,99,.50,.80,.54)],[('shaykhukha',14.36,99,.50,.79,.58)]]
+WD=[[('tufulatuna',3.42,99,.665,.41,.56)],[('murahaqa',6.52,8.60,.50,.82,.48),('shababuna',8.72,99,.50,.80,.37)],[('kuhula',11.05,12.20,.50,.835,.36),('kuhulatuna',12.32,99,.50,.832,.37)],[('shaykhukha',14.36,99,.50,.825,.52)]]
 def shot(k,t,tw=None):
     s=A[k];n=len(up(s['n']))-1;x=min(max(s['o']+(min(t,s['d'])-s['a'])*29.97*s['v'],0),n);i=int(x);m=up(s['n']+'_m');f=x-i;M=(m[i].astype(f32)*(1-f)+m[min(i+1,n)]*f)/255
-    return crisp(fit(shotf(s['n'],x),s['z'],*s['c'])),cl(fit(M,s['z'],*s['c']))
+    g=slowf(s['n'],x);g=cv2.GaussianBlur(g,(0,0),2.0) if k in(1,3) else g;g=fit(g,s['z'],*s['c']);return (cl(g+.25*(g-cv2.GaussianBlur(g,(0,0),14))) if k in(1,3) else crisp(g)),cl(fit(M,s['z'],*s['c']))
 def words(a,k,t,cold):
     for n,t0,t1,x,y,w in WD[k]: a=big(a,n,t,t0,x,y,w,t1,cold,gl=.10*(1-cold),push=.02 if t<A[k]['d'] else 0,l=None if t<A[k]['d'] else .55)
     return a
@@ -36,12 +37,12 @@ def empty(k):
 G_.empty=empty
 def hud(a,t):
     for k,s in enumerate(A):
-        if s['sm'] and s['sm'][0][1]-.05<=t<s['d']-.55: a=small(a,t,s['sm'],WD[k][0][3]+WD[k][0][5]/2,.615,74,WD[k][0][2]-.05)
+        if s['sm'] and s['sm'][0][1]-.05<=t<s['d']-.55: a=small(a,t,s['sm'],*((.30,.60) if k==2 else (WD[k][0][3]+WD[k][0][5]/2+(.17 if k==3 else 0),.655 if k==1 else .60)),74,WD[k][0][2]-.05)
         if s['hit'] and s['d']-.05<=t<s['d']+(.95 if k==0 else .62):
-            q=t-s['d'];g=ss(q,0,.06)*(1-ss(q,.35,.6));a=a*(1-.42*g);a=big(a,'matat' if k==0 else 'mat',t,s['d'],.55 if k==0 else .5,.62 if k==0 else .60,.62 if k==0 else .50,s['d']+(.55 if k==0 else .30),gl=.22,col=RED,slam=True,l=.2+q*1.1,push=.10)
+            q=t-s['d'];g=ss(q,0,.06)*(1-ss(q,.35,.6));a=a*(1-.42*g);a=big(a,'matat' if k==0 else 'mat',t,s['d'],.635 if k==0 else .5,.735 if k==0 else .755,.50 if k==0 else .43,s['d']+(.55 if k==0 else .30),gl=.15,col=RED,slam=True,l=.2+q*1.1,push=.08)
     if t>=16.78:
         a=a*(1-.35*ss(t,16.8,16.9)*(1-ss(t,17.25,17.5)));a=big(a,'sanamut',t,16.83,.5,.5,.78,17.28,gl=.25,col=RED,slam=True,push=.10,l=.1+(t-16.8)*1.4)
-        if t>17.38: a=a*(1-.38*np.exp(-(((GX/W-.5)/.30)**2+((GY/H-.52)/.20)**2))*ss(t,17.4,17.8)*(1-ss(t,19.5,20.2)))[...,None];a=small(a,t,[('عندما',17.44),('نغادر',17.80)],.5,.40,120,19.5,center=True,k='a');a=big(a,'hayat',t,18.20,.5,.565,.40,19.5,gl=.16)
+        if t>17.38: a=a*(1-.38*np.exp(-(((GX/W-.5)/.30)**2+((GY/H-.52)/.20)**2))*ss(t,17.4,17.8)*(1-ss(t,19.5,20.2)))[...,None];a=small(a,t,[('عندما',17.44),('نغادر',17.80)],.5,.335,110,19.5,center=True,k='a');a=big(a,'hayat',t,18.20,.5,.555,.38,19.5,gl=.16)
     return a
 G_.hud=hud
 def scene(t): a,k=G_.scene(t);return a,k
