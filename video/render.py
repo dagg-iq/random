@@ -55,7 +55,7 @@ def s_money(t,i):                                            # 4–10.75 الك�
     if t<10.32:
         u=t-8.82;a=cover(C('legs',u,.95),1.18+.06*u,.48,.55);a=bw(a,1.6,1.05);a=flash(a,t,8.82,2)
         a=tx(a,t,8.85,'ينبغي','ArefRuqaa-Bold',130,.80,.22,WHITE,i=i,shadow=.5)
-        a=tx(a,t,9.25,'أن يُحجر','Ruwudu-Bold',230,.74,.46,RED,i=i,shadow=.4);return tx(a,t,9.85,'عليه','Ruwudu-Bold',230,.80,.70,RED,i=i,shadow=.4)
+        a=tx(a,t,9.25,'أن يُحجر','ArefRuqaa-Bold',230,.74,.52,RED,i=i,shadow=.4);return tx(a,t,9.85,'عليه','ArefRuqaa-Bold',210,.50,.72,RED,i=i,shadow=.4)
     return solid((.006,.005,.006))
 EYE=(.565,.335)
 def s_eye(t,i):                                              # 10.75–12.95 عين داخلها ساعة
@@ -79,7 +79,7 @@ R_=[('jewel',1,.565,.55,1.0),('wheel2',.3,.42,.55,1.15),('tower',.5,.44,.22,1.35
 def centered(n,s,cx,cy,z,u,w=W,h=H):
     im=C(n,u,1.,s);ih,iw=im.shape[:2];sc=max(w/iw,h/ih)*z;M=np.float32([[sc,0,w/2-cx*iw*sc],[0,sc,h/2-cy*ih*sc]])
     return np.clip(cv2.warpAffine(im,M,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT),0,1)
-LATER=[(12.98,'بعدين','Rakkas',380),(13.57,'باچر','ArefRuqaa-Bold',400),(14.10,'لمّا أفضى','Ruwudu-Bold',270),(14.56,'السنة الجاية','Gulzar',250),(14.96,'بعـــدين','Qahiri',520)]
+LATER=[(12.98,'بعدين','Rakkas',380),(13.57,'باچر','ArefRuqaa-Bold',400),(14.10,'لما أفضى','ArefRuqaa-Bold',300),(14.56,'السنة الجاية','Gulzar',250),(14.96,'بعـــــدين','Rakkas',470)]
 def s_mont(t,i):                                             # 12.95–15.5
     u=t-MONT[0];f=int(round(u*FPS));
     k=0;acc=0;durs=[6,6,5,5,5,4,4,4,4,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2]
