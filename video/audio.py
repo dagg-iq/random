@@ -79,21 +79,24 @@ hole(10.32,10.74); hole(22.35,V1-.01,.0015,.45)
 hole(MONT[1]-.02,15.59,.02,.03)
 mus*=g[:,None];fx*=g[:,None];h*=g[:,None]
 # ---- الأصوات البشرية (اختياري)
-D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/voice');voice=np.zeros_like(mus);has=False
+D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'assets/voice');voice=np.zeros_like(mus);poem=np.zeros_like(mus);has=False
+def comp(y):                         # ضغط خفيف حتى تبقى الكلمات فوق الموسيقى
+    e=np.sqrt(np.maximum(flt(y**2,12,'low',1),1e-9));y=y*np.minimum(4,(.16/np.maximum(e,.02)))**.45;return y/np.abs(y).max()
 def load(p):
     import librosa;y,_=librosa.load(p,sr=SR,mono=True);return y
 p=os.path.join(D,'podcast.wav')      # المقطع من 19:30 إلى 20:20 من المصدر
 if os.path.exists(p):
-    has=True;y=flt(load(p),90,'high');y/=np.abs(y).max()
+    has=True;y=comp(flt(load(p),90,'high'))
     for a,b,s in SPEECH:
         seg=y[int((a-1170)*SR):int((b-1170)*SR)].copy();r=600;seg[:r]*=np.linspace(0,1,r);seg[-r:]*=np.linspace(1,0,r)
         i=int(s*SR);voice[i:i+len(seg)]+=seg[:,None]*.9
 for k,s in enumerate((V1,V2,V3,V4),1):
     p=os.path.join(D,f'poem{k}.wav')
     if os.path.exists(p):
-        has=True;y=load(p);y/=np.abs(y).max();i=int((s+.25)*SR);voice[i:i+len(y)]+=y[:,None]*.9
+        has=True;y=comp(flt(load(p),70,'high'));i=int((s+.25)*SR);poem[i:i+len(y)]+=y[:,None]*1.08
 if has:
-    env=flt(np.abs(voice).max(1),6,'low',1);duck=1/(1+7*np.clip(env,0,1));mus*=duck[:,None];voice+=.10*rev(voice)
+    voice+=poem+.30*rev(poem)
+    env=flt(np.abs(voice).max(1),6,'low',1);duck=1/(1+9*np.clip(env,0,1));mus*=duck[:,None];fx*=duck[:,None]**.6;h*=duck[:,None]**.45;voice+=.07*rev(voice)
 out=(mus*.95+fx*.8+h*.92+voice)[:N];out*=np.interp(np.arange(N)/SR,[DUR-.8,DUR],[1,0])[:,None]
 out=np.tanh(out*1.05);out/=np.abs(out).max()
 import pyloudnorm as pyln

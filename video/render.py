@@ -35,10 +35,29 @@ def s_age(t,i):                                              # 2–4 رضيع، 
     else: a=cover(C('old',t-3.45),1.5+.12*(t-3.45),.64,.42);a=bw(a,1.5,1.15);w,t0=('شيخ',3.48)
     x={'رضيع':.24,'شاب':.84,'شيخ':.85}[w];y={'رضيع':.70,'شاب':.50,'شيخ':.50}[w]
     return tx(rgbsplit(a,5*pulse(t)),t,t0,w,'ArefRuqaa-Bold',230,x,y,YEL if w=='رضيع' else RED,i=i,mode='n')
+@functools.lru_cache(1)
+def _spk():
+    q=cv2.imread(f'{HERE}/assets/voice/speaker.png',-1).astype(np.float32)/255;return q[...,2::-1].copy(),q[...,3].copy()
+def spk(z,cx,cy,x,y):
+    im,m=_spk();M=np.float32([[z,0,x*W-cx*z],[0,z,y*H-cy*z]]);k=dict(flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT)
+    return np.clip(cv2.warpAffine(im,M,(W,H),**k),0,1),np.clip(cv2.warpAffine(m,M,(W,H),**k),0,1)
+def speaker(t,i):                                            # المتحدث الحقيقي مقصوصاً على ورق
+    u=t-4;k=float(out(u/.35));im,m=spk(1.50+.07*u,330,696,.250-.05*(1-k),1.0);g=bw(im,1.35,1.25)
+    a=paper()*np.array([.86,.80,.70],np.float32);d=np.sqrt((xx-W*.255)**2+(yy-H*.50)**2);r=H*(.40+.03*u);disc=np.clip(r-d,0,1)[...,None]
+    dots=halftone(np.repeat((.35+.4*yy/H)[...,None],3,2).astype(np.float32),10,RED,CREAM,1.2);a=a*(1-disc)+dots*disc
+    e=cv2.dilate(m,np.ones((13,13),np.uint8));sh=np.roll(cv2.GaussianBlur(e,(0,0),16),(16,20),(0,1))
+    a=a*(1-.5*(sh*(1-e))[...,None]);a=a*(1-e[...,None])+np.array([.96,.94,.88],np.float32)*e[...,None];a=a*(1-m[...,None])+g*m[...,None]
+    a=flash(a,t,4.0,2);a=tx(a,t,4.10,'لو رأينا','ArefRuqaa-Bold',230,.74,.44,INK,i=i,pop=1.2)
+    return tx(a,t,4.2,'عبد الوهاب الطريري · بسط بودكاست','Amiri',44,.76,.83,INK,i=i,al=.85)
+def speaker_eyes(t,i):                                       # «طيّب…» نظرة مباشرة
+    u=t-10.75;im,m=spk(3.1+.35*u,415,330,.60,.50);a=bw(im,1.5,1.2)*m[...,None]
+    if u*FPS<2: a=neg(a)
+    return tx(rgbsplit(a,3,.003),t,10.88,'طيّب…','Rakkas',300,.18,.72,WHITE,i=i,shadow=.6)
 def s_money(t,i):                                            # 4–10.75 الكلام الأول
+    if t<5.0: return speaker(t,i)
     if t<5.95:
-        u=t-4;a=cover(C('street',u,1.25),1.55-.20*float(out(u/1.9)),.46,.50,rot=-2+u);a=warm(a,1.35,1.0);a=flash(a,t,4.0,2)
-        a=tx(a,t,4.37,'لو رأينا','ArefRuqaa-Bold',120,.70,.30,WHITE,i=i,shadow=.45)
+        u=t-4;a=cover(C('street',u,1.25),1.55-.20*float(out(u/1.9)),.46,.50,rot=-2+u);a=warm(a,1.35,1.0);a=flash(a,t,5.0,2)
+        a=tx(a,t,5.0,'لو رأينا','ArefRuqaa-Bold',120,.70,.30,WHITE,i=i,shadow=.45)
         a=tx(a,t,5.09,'إنســـان','Rakkas',330,.56,.55,RED,i=i,shadow=.35);return a
     if t<7.72:
         u=t-5.95
@@ -59,10 +78,10 @@ def s_money(t,i):                                            # 4–10.75 الك�
     return solid((.006,.005,.006))
 EYE=(.565,.335)
 def s_eye(t,i):                                              # 10.75–12.95 عين داخلها ساعة
+    if t<11.20: return speaker_eyes(t,i)
     u=t-10.75;z=1.75+1.35*float(ease((u-.45)/1.6));raw=cover(C('eye',u,.9,.5),z,EYE[0]+.01,EYE[1]+.03*max(0,1-u))
     a=bw(raw,1.6,.95);sh=shadow_mask(raw)
-    if u*FPS<2: return neg(a)
-    if u<1.2: a=tx(a,t,10.86,'طيّب…','ArefRuqaa',110,.18,.78,WHITE,11.22,i=i)
+    if (t-11.20)*FPS<2: return neg(a)
     if t>=11.62:                                             # عالم داخل القزحية
         k=float(ease((t-11.62)/.9));r=k*H*.40;d=np.sqrt((xx-W*.5)**2+(yy-H*.5)**2)
         w=warm(cover(C('wheel',u,1.3),1.12,.48,.55),1.45,1.0);ang=np.arctan2(yy-H/2,xx-W/2)
@@ -103,20 +122,20 @@ def s_death(t,i):                                            # 15.5–21.85
         u=t-16.66;raw=cover(C('tower',u,1.0),1.28-.22*float(out(u/1.3)),.52,.42);a=bw(raw,1.65,1.0)
         if u*FPS<3: a=neg(a)
         a=tx(a,t,16.68,'المــــوت','Qahiri',640,.5,.50,RED,i=i,pop=1.4,mode='mul' if False else 'n',al=.93);return a
-    if t<18.45:
+    if t<18.52:
         a=cover(C('flame',t-18.0,.9),1.5,.42,.40);a=warm(a,1.5,1.);return tx(a,t,18.04,'يريد أن','ArefRuqaa-Bold',150,.72,.50,WHITE,i=i)
-    if t<19.22:
-        u=t-18.45;a=cover(C('palm',u,1),1.5+.9*float(ease(u/.8)),.54,.56);a=warm(a,1.5,.95);a=flash(a,t,18.45,1)
-        return tx(a,t,18.55,'يشتــــري','Rakkas',360,.5,.30,YEL,i=i,shadow=.6)
-    if t<20.62:                                              # يوم واحد زيادة: التقويم يقلب
-        u=t-19.22;a=cover(C('cal',u,2.0),1.55+.1*u,.72,.52);a=duo(a,INK,CREAM,1.7,.9);a=crt(a,.12,1.0,.06,3)
-        if any(0<=(t-q)*FPS<1.5 for q in(19.27,19.75,20.15)): a=neg(a)
-        a=tx(a,t,19.27,'يـــومٌ','Rakkas',330,.27,.32,RED,i=i);a=tx(a,t,19.75,'واحد','Rakkas',330,.27,.58,RED,i=i);return tx(a,t,20.15,'زيادة','ArefRuqaa-Bold',160,.27,.80,INK,i=i)
-    u=t-20.62;f=int(u*FPS);sel=[('hand12',.2,.50,.45,1.1),('face',0,.36,.45,1.6),('wheel',1,.48,.55,1.2),('face',.3,.36,.42,2.0),('dial',3,.51,.7,1.3),('face',.5,.36,.40,2.6),('jewel',2,.565,.55,1.3),('face',.7,.36,.36,3.4)]
+    if t<19.42:
+        u=t-18.52;a=cover(C('palm',u,1),1.5+.9*float(ease(u/.8)),.54,.56);a=warm(a,1.5,.95);a=flash(a,t,18.52,1)
+        return tx(a,t,18.60,'يشتــــري','Rakkas',360,.5,.30,YEL,i=i,shadow=.6)
+    if t<20.82:                                              # يوم واحد زيادة: التقويم يقلب
+        u=t-19.42;a=cover(C('cal',u,2.0),1.55+.1*u,.72,.52);a=duo(a,INK,CREAM,1.7,.9);a=crt(a,.12,1.0,.06,3)
+        if any(0<=(t-q)*FPS<1.5 for q in(19.47,19.95,20.35)): a=neg(a)
+        a=tx(a,t,19.47,'يـــومٌ','Rakkas',330,.27,.32,RED,i=i);a=tx(a,t,19.95,'واحد','Rakkas',330,.27,.58,RED,i=i);return tx(a,t,20.35,'زيادة','ArefRuqaa-Bold',160,.27,.80,INK,i=i)
+    u=t-20.82;f=int(u*FPS);sel=[('hand12',.2,.50,.45,1.1),('face',0,.36,.45,1.6),('wheel',1,.48,.55,1.2),('face',.3,.36,.42,2.0),('dial',3,.51,.7,1.3),('face',.5,.36,.40,2.6),('jewel',2,.565,.55,1.3),('face',.7,.36,.36,3.4)]
     n,s,cx,cy,z=sel[min(len(sel)-1,f//5 if f<20 else 4+(f-20)//4)];a=centered(n,s,cx,cy,z*(1+.05*u),u)
     a=redd(a,1.6) if n!='face' else bw(a,1.6);a=rgbsplit(a,4+8*u,.004+.012*u)
     if f%9==0: a=neg(a)
-    a=tx(a,t,20.67,'بكلّ','ArefRuqaa-Bold',170,.5,.22,WHITE,i=i,shadow=.6);a=tx(a,t,20.99,'ما يملك','Rakkas',330,.5,.74,YEL,i=i,shadow=.6)
+    a=tx(a,t,20.87,'بكلّ','ArefRuqaa-Bold',170,.5,.22,WHITE,i=i,shadow=.6);a=tx(a,t,21.17,'ما يملك','Rakkas',330,.5,.74,YEL,i=i,shadow=.6)
     return a
 def s_stop(t,i):                                             # 21.85–23.6 الخط المستقيم
     u=t-STOP;a=solid((.008,.006,.008));x=np.arange(W);y=np.zeros(W)
@@ -145,7 +164,7 @@ def page(t,i):                                               # دقّات قلب
     if t-V1<.07: a=solid((.97,.96,.93))
     elif 0<=since(t)*FPS<2.2: a=neg(a,1.3)
     q=lambda *z,**k:tx(a,t,*z,i=i,**k)
-    a=q(V1+.10,'دقّـــاتُ','Rakkas',330,.71,.30,RED,pop=1.25);a=q(V1+.80,'قلبِ المرءِ','ArefRuqaa-Bold',200,.70,.57,INK);return q(V1+2.0,'قائلةٌ لهُ','Gulzar',190,.70,.80,INK)
+    a=q(V1+.22,'دقّـــاتُ','Rakkas',330,.71,.30,RED,pop=1.25);a=q(V1+.96,'قلبِ المرءِ','ArefRuqaa-Bold',200,.70,.57,INK);return q(V1+2.2,'قائلةٌ لهُ','Gulzar',190,.70,.80,INK)
 def cam(a,k,rot=0.,cx=.5,cy=.5):
     M=cv2.getRotationMatrix2D((cx*W,cy*H),rot,k);return np.clip(cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT),0,1)
 def s_v1(t,i):
@@ -154,17 +173,17 @@ def s_v1(t,i):
     w=cv2.resize(cv2.GaussianBlur(cv2.resize(w.astype(np.float32),(W//4,H//4)),(0,0),5),(W,H));return a*w[...,None]
 def s_v2(t,i):                                               # القلب ثابت وتتبدّل عوالمه
     u=t-V2;l,hv=heart_plate(t,.92,.5,.5);W_=[('sky',0,'n'),('walk',.2,'w'),('gears',1,'w'),('sky',.5,'n'),('tower',.3,'t'),('street',2,'w')]
-    k=int(u/.72)%6 if u<2.9 else 0
-    if u<2.9: n,s,m=W_[k];v=u-k*.72;bg=cover(C(n,v,1,s),1.08+.1*v,.5,.5);bg={'n':neg,'w':lambda q:warm(q,1.35),'t':lambda q:teal(q,1.35)}[m](bg);m0=m
-    else: bg=cover(C('sky',u-2.9,.8,.35),1.1+.05*(u-2.9),.5,.5);bg=teal(bg,1.4,1.0);m0='t'
+    k=int(u/.69)%6 if u<2.07 else 0
+    if u<2.07: n,s,m=W_[k];v=u-k*.69;bg=cover(C(n,v,1,s),1.08+.1*v,.5,.5);bg={'n':neg,'w':lambda q:warm(q,1.35),'t':lambda q:teal(q,1.35)}[m](bg);m0=m
+    else: bg=cover(C('sky',u-2.07,.8,.35),1.1+.05*(u-2.07),.5,.5);bg=teal(bg,1.4,1.0);m0='t'
     wall=np.clip((l-.42)/.18,0,1)*hv;cav=np.clip((.30-l)/.12,0,1)*hv
     pr=halftone(np.repeat((.25+.6*(1-l))[...,None],3,2),7,RED*.55,RED,1.3)
     a=bg*(1-.45*(hv*(1-wall))[...,None]);a=a*(1-wall[...,None])+pr*wall[...,None]
-    if 0<=(u%.72)*FPS<1 and u<2.9: a=np.clip(a*.35+.6,0,1)
+    if 0<=(u%.69)*FPS<1 and u<2.07: a=np.clip(a*.35+.6,0,1)
     if u<.13: a=burn(a,1-u*6,-1,2)
     c=WHITE if m0!='n' else INK
-    a=tx(a,t,V2+.15,'إنّ الحيــاةَ','ArefRuqaa-Bold',200,.5,.16,c,V2+2.05,i=i,shadow=.4 if m0!='n' else 0)
-    a=tx(a,t,V2+2.05,'دقائـــقٌ','Rakkas',360,.5,.40,YEL,i=i,shadow=.6,pop=1.25);return tx(a,t,V2+2.95,'وثـــواني','Rakkas',360,.5,.70,WHITE,i=i,shadow=.6,pop=1.25)
+    a=tx(a,t,V2+.28,'إنّ الحيــاةَ','ArefRuqaa-Bold',200,.5,.16,c,V2+2.07,i=i,shadow=.4 if m0!='n' else 0)
+    a=tx(a,t,V2+1.25,'دقائـــقٌ','Rakkas',360,.5,.40,YEL,i=i,shadow=.6,pop=1.25);return tx(a,t,V2+2.07,'وثـــواني','Rakkas',360,.5,.70,WHITE,i=i,shadow=.6,pop=1.25)
 def framed(im,x,y,h,rot,t):
     """صورة قديمة على ورق"""
     w=int(h*1.22);im=cv2.resize(im,(w,h));b=int(h*.055);p=np.ones((h+2*b,w+2*b,3),np.float32)*np.array([.95,.92,.84],np.float32);p[b:b+h,b:b+w]=im
@@ -180,18 +199,18 @@ def s_v3(t,i):                                               # فارفع لنف
         q,m=framed(im,.5+(x-.5)*zoom,.5+(y-.5)*zoom+(1-d)*.06,int(h*zoom*(1.25-.25*d)),r+(1-d)*5,t);sh=cv2.resize(cv2.GaussianBlur(cv2.resize(m,(W//4,H//4)),(0,0),7),(W,H));sh=np.roll(sh,(14,-10),(0,1))
         a=a*(1-.55*(sh*(1-m))[...,None]);a=a*(1-m[...,None])+q*m[...,None]
     a=flash(a,t,V3,2)
-    a=tx(a,t,V3+.12,'فارفعْ لنفسِكَ','ArefRuqaa-Bold',165,.5,.52,INK,V3+1.45,i=i)
-    a=tx(a,t,V3+1.45,'بعدَ موتِكَ','ArefRuqaa-Bold',210,.5,.86,WHITE,V3+2.55,i=i,shadow=.85)
-    return tx(a,t,V3+2.55,'ذكـــرَها','Rakkas',330,.5,.80,RED,i=i,pop=1.2)
+    a=tx(a,t,V3+.28,'فارفعْ لنفسِكَ','ArefRuqaa-Bold',165,.5,.52,INK,V3+1.65,i=i)
+    a=tx(a,t,V3+1.65,'بعدَ موتِكَ','ArefRuqaa-Bold',210,.5,.86,WHITE,V3+2.74,i=i,shadow=.85)
+    return tx(a,t,V3+2.74,'ذكـــرَها','Rakkas',330,.5,.80,RED,i=i,pop=1.2)
 def s_v4(t,i):                                               # فالذكر للإنسان عمر ثاني
     u=t-V4
-    if u<2.15:
+    if u<2.0:
         a=cover(C('babe',u,.9),1.62-.12*float(ease(u/2.1)),.26,.50);a=warm(a,1.3,.88);a=burn(a,.95-u*3.2,1,3)
-        a=tx(a,t,V4+.12,'فالذكرُ','Rakkas',300,.74,.27,WHITE,i=i,shadow=.5);return tx(a,t,V4+1.0,'للإنسانِ','ArefRuqaa-Bold',180,.74,.52,WHITE,i=i,shadow=.5)
-    v=u-2.15;a=cover(C('ray',v*.0+min(v,.25),.6),1.05,.5,.5) if v<0 else cover(C('sky',v,.55,.35),1.45-.16*float(ease(v/2.1)),.5,.55)
+        a=tx(a,t,V4+.28,'فالذكرُ','Rakkas',300,.74,.27,WHITE,i=i,shadow=.5);return tx(a,t,V4+.92,'للإنسانِ','ArefRuqaa-Bold',180,.74,.52,WHITE,i=i,shadow=.5)
+    v=u-2.0;a=cover(C('ray',v*.0+min(v,.25),.6),1.05,.5,.5) if v<0 else cover(C('sky',v,.55,.35),1.45-.16*float(ease(v/2.1)),.5,.55)
     a=tri(a,(.02,.09,.11),(.18,.47,.52),(1,.93,.78),1.45,.85);a=np.clip(a+.25*np.exp(-v*6),0,1)
-    a=tx(a,t,V4+2.15,'عمـــرٌ','Rakkas',420,.5,.36,YEL,i=i,shadow=.45,pop=1.15);a=tx(a,t,V4+2.75,'ثــــاني','Rakkas',420,.5,.70,WHITE,i=i,shadow=.45,pop=1.15)
-    return a*(1-float(ease((v-1.85)/.3)))
+    a=tx(a,t,V4+2.0,'عمـــرٌ','Rakkas',420,.5,.36,YEL,i=i,shadow=.45,pop=1.15);a=tx(a,t,V4+2.5,'ثــــاني','Rakkas',420,.5,.70,WHITE,i=i,shadow=.45,pop=1.15)
+    return a*(1-float(ease((v-2.0)/.3)))
 CNT=(.066,.15)
 def dot(a,x,y,r,al):
     d=np.sqrt((xx-x*W)**2+(yy-y*H)**2);m=np.clip(r-d+.5,0,1)*al;g=np.exp(-(d/(r*2.6))**2)*al*.35;return np.clip(a*(1-m[...,None])+RED*m[...,None]+(g*(1-m))[...,None]*RED,0,1)
