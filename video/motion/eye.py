@@ -73,7 +73,7 @@ def scene(t):
         if z>1: q=ss(t,26.80,26.98);a=a*(1-q)+v*q
         elif t>26.45: a=tag(a,t,[('زيادة',26.52)],H*.85,170,26.9,col=[AMB])
         d=min(abs(t-x) if t>=x else 9 for x in(25.34,25.52,25.95));k.update(ab=1.4+12*np.exp(-d*8),shake=8*np.exp(-d*9),flash=.35*np.exp(-(t-25.34)*12));return a,k
-    g=slow('life',777.6+(t-26.98)*.95);b=max(0,(t-27.78)/.34)                       # الشعلة
+    g=slow('life',778.72+(t-26.98)*.98);b=max(0,(t-27.78)/.34)                       # الشعلة
     if b>0: s=np.linspace(0,1,g.shape[0],dtype=f32)[:,None];yy,xx=np.mgrid[0:g.shape[0],0:g.shape[1]].astype(f32);g=cv2.remap(g,xx-b*170*(1-s)**1.5,yy-(b**2)*60*(1-s),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     p=max(0,1-b)**1.4*(1+.10*np.sin(t*47)+.06*np.sin(t*83));G=fit(g,1.15,.42,.62);G=G*(1-ss(GX/W,.72,.80) if 0 else 1)
     dk=1-cl((GX/W-.70)/.08)*.94;a=grade(cl(G*1.25-.10)*dk,0)*p
