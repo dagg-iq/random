@@ -35,8 +35,8 @@ def scene(t):
             wm=ss(t,24.3,25.2);n='pupil' if r>1950 else 'eye';m=tin(n,wm);w=m.shape[1];q=r/(w/(5. if n=='eye' else 1.05));kit._rot,kit._cx,kit._cy=rot+PHI,cx,cy;E=cv2.warpAffine(m,aff(q,rot+PHI,w/2,m.shape[0]/2,cx,cy),(W,H),flags=cv2.INTER_AREA if q<.7 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);E=withhands(E,None,t,r);d=np.hypot(GX-cx,GY-cy)/r;E=cl(E*1.35);E=E+(np.exp(-(d/.5)**2)*.10)[...,None]*AMB;a=a*mv+E*(1-mv)
         a=a*ss(t,21.35,21.9)
         if 22.35<t<23.75:                                     # الأحمر يرمي ضوءه على الخد
-            u=ss(t,22.40,22.55)*(1-ss(t,23.2,23.6));L=a.mean(2,keepdims=True);a=a+L*u*1.25*np.exp(-(((GX-W*.45)/W)**2/.05+((GY-H*.74)/H)**2/.09))[...,None]*f32([1.,.045,.02]);a=big(a,'almawt',t,22.42,.335,.715,.56,23.25,al=1.,gl=.14,col=RED,slam=True,push=.05,l=.12+(t-22.4)*.95)
-        if t<23.4: a=small(a,t,[('عندما',21.64),('يحضره',22.02)],.468,.405,92,23.1,k='a')
+            u=ss(t,22.40,22.55)*(1-ss(t,23.2,23.6));L=a.mean(2,keepdims=True);a=a+L*u*1.25*np.exp(-(((GX-W*.45)/W)**2/.05+((GY-H*.74)/H)**2/.09))[...,None]*f32([1.,.045,.02]);a=big(a,'almawt',t,22.42,.335,.715,.56,23.07,al=1.,gl=.14,col=RED,slam=True,push=.05,l=.12+(t-22.4)*.95)
+        if t<23.4: a=small(a,t,[('عندما',21.64),('يحضره',22.02)],.468,.405,92,23.05,k='a')
         if 23.3<t<24.6: a=small(a,t,[('يريد',23.38),('أن',24.05)],.5,.84,120,24.40,center=True,k='a')
         if t>24.85: a=a*(1-.72*np.exp(-(((GX/W-.5)/.27)**4+((GY/H-.85)/.15)**4))*ss(t,24.8,25.0))[...,None];a=big(a,'ashtari',t,24.90,.5,.822,.36,25.20,gl=.18)
         if 22.4<t<22.8: k['ab']=1.2+9*np.exp(-(t-22.42)*8);k['shake']=11*np.exp(-(t-22.42)*9)

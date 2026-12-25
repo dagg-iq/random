@@ -51,7 +51,7 @@ def verse(a,t):
         for w,b,e in ws:
             l0=f.getlength(done,**KW) if done else 0;done=(done+' '+w).strip();l1=f.getlength(done,**KW);l0*=.98;l1*=.98;u=min(1,max(0,(t-b+.05)/(e-b)));u=1-(1-u)**1.7
             if t>=b-.05: p=x0-l0-(l1-l0)*u-(70 if u>=1 and w==ws[-1][0] else 10)
-        im,bx=plate('v/'+pn);h=(bx[3]-bx[1])*tot/(bx[2]-bx[0]);cy=max(H*y,h/2+40);L=stamp(im,bx,cx,cy,tot*(1+.0025*(t-ws[0][1])))
+        y+={'v3':.085,'v7':.03}.get(pn,0);im,bx=plate('v/'+pn);h=(bx[3]-bx[1])*tot/(bx[2]-bx[0]);cy=max(H*y,h/2+40);L=stamp(im,bx,cx,cy,tot*(1+.0025*(t-ws[0][1])))
         r=cl((GX-p)/85);r=r*r*(3-2*r);L=L*r[...,None];m=L[...,3];ink=np.exp(-((GX-p-40)/60)**2)*m*(t<ws[-1][2]);sh=cv2.GaussianBlur(m,(0,0),9);q=max(0,(t-t1)/(.5 if t1<37 else 1.05))
         L=sheen(L,t-ws[0][1]);L[...,:3]+=(ink*.9)[...,None]*AMB;ed=None
         if q>0: L,ed=sand(L,min(1,q),dx=760,dy=-170,seed=21);sh=sh*max(0,1-1.6*q)
