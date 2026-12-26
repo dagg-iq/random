@@ -5,7 +5,9 @@ from PIL import Image,ImageDraw,ImageFont
 TF=os.path.join(HERE,'..','assets','fonts','thmanyah')
 FN={'a':'thmanyahserifdisplay-Bold','m':'thmanyahseriftext-Medium','n':'thmanyahserifdisplay-Bold','k':'thmanyahserifdisplay-Black'}
 @functools.lru_cache(64)
-def font(k,s): return ImageFont.truetype(f'{TF}/{FN[k]}.otf',int(s),layout_engine=ImageFont.Layout.RAQM)
+def font(k,s):
+    if k=='h': f=ImageFont.truetype(os.path.join(TF,'..','NotoNastaliqUrdu.ttf'),int(s),layout_engine=ImageFont.Layout.RAQM);f.set_variation_by_axes([680]);return f      # نستعليق الافتتاحية وحدها
+    return ImageFont.truetype(f'{TF}/{FN[k]}.otf',int(s),layout_engine=ImageFont.Layout.RAQM)
 # ---- الكلمات: ثلاث درجات من مادة واحدة. عاج = كلام، ذهب = حياة، أحمر = موت
 IV,GO,RE=0,1,2
 TXT=dict(tufulatuna=('طفولتنا',GO),murahaqa=('المراهقة',IV),shababuna=('شبابنا',GO),kuhula=('الكهولة',IV),kuhulatuna=('كهولتنا',GO),shaykhukha=('الشيخوخة',IV),matat=('ماتت',RE),mat=('مات',RE),sanamut=('سنموت',RE),almawt=('الموت',RE),bikul=('بكل ما',IV),yamlik=('يملك',GO),yatamannah=('يتمناه',IV),fi=('في',RE),quburihim=('قبورهم',RE),anta=('أنت',IV),tastati=('تستطيع',IV),filah=('فعله',GO),ashtari=('يشتري',IV),hayat=('الحياة',GO),alan=('الآن',GO),ziyada=('زيادة',IV))
@@ -30,7 +32,7 @@ def lit(n,l):
 _plate=kit.plate
 def plate(p):
     if p[:2]!='v/': return _plate(p)
-    n=p[2:];return _lit(VTX[n],'k' if n in('title','hook') else 'n',GO,4)
+    n=p[2:];return _lit(VTX[n],'h' if n=='hook' else 'k' if n=='title' else 'n',GO,4)
 # ---- اللقطات: نصف التفاصيل المرفوعة ونصف حبيبات الفيلم الأصلية، حتى لا تبدو الوجوه مرسومة
 @functools.lru_cache(16)
 def fr(n,i):
