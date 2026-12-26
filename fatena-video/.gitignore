@@ -1,0 +1,10 @@
+src/
+work/
+models/
+out/
+__pycache__/
+*.mp4
+*.wav
+*.jpg
+*.png
+*.onnx
