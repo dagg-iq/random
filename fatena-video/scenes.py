@@ -2,9 +2,9 @@
 from engine import *
 from engine import _x,_y,_u,_v
 import json
-BEATS=json.load(open(f'{WORK}/beats.json'))['beats']; _s=BEATS[-1]-BEATS[-2]
+_J=json.load(open(f"{WORK}/{os.environ.get('FATENA_BEATS','beats.json')}")); BEATS=_J['beats']; _s=BEATS[-1]-BEATS[-2]
 while BEATS[-1]<300: BEATS.append(BEATS[-1]+.6503)
-BEATS=np.array(BEATS); ONS=np.load(f'{WORK}/onset.npy'); END=294.0
+BEATS=np.array(BEATS); ONS=np.load(f'{WORK}/onset.npy'); END=_J.get('end',294.0); HOOK=[]; BARS=[]
 def pulse(t,k=9):
     i=max(0,np.searchsorted(BEATS,t+.01)-1); return math.exp(-k*max(0,t-BEATS[i])),i
 def halfpulse(t,k=12):
@@ -188,7 +188,7 @@ KIND=dict(shot=shot,tri=tri,wall=wall,strip=strip,cutout=cutout,lineup=lineup,db
 BLEND={'ink':1.0,'diss':1.1,'sil':.75,'blinds':.55,'circle':.55}; SELF={'whip':.17,'whipR':.17,'zoom':.18,'glitch':.13,'spin':.18}
 def drawraw(sh,t): u=t-sh['t0']; return KIND[sh['kind']](sh,t,min(1.25,u/sh['dur']),u)
 def frame(TL,n):
-    t=n/FPS; j=max(0,int(np.searchsorted([s['t0'] for s in TL],t+1e-6))-1); s=TL[j]; u=t-s['t0']; im=drawraw(s,t); tr=s.get('tr','cut'); fl=0; cab=0
+    t=n/FPS; n=int(t*30); j=max(0,int(np.searchsorted([s['t0'] for s in TL],t+1e-6))-1); s=TL[j]; u=t-s['t0']; im=drawraw(s,t); tr=s.get('tr','cut'); fl=0; cab=0
     b,bi=pulse(t); E=s.get('en',0)
     if tr in BLEND and u<BLEND[tr] and j:
         q=u/BLEND[tr]; A=drawraw(TL[j-1],t)
@@ -199,6 +199,7 @@ def frame(TL,n):
         elif tr=='sil' and 'p' in TL[j-1]:
             i=TL[j-1]['p']; p=photo(i); z=.9+q**2.4*26; fx,fy,_=FACE[i]; a=cv2.warpAffine(p.a,np.float32([[z,0,960-z*fx],[0,z,lerp(400,540,q)-z*(fy+lerp(0,300,q))]]),(W,H),borderMode=cv2.BORDER_REPLICATE)[:,:,None]/255.
             a=a*min(1,q*5); im=A*(1-a)+im*a
+    for h in HOOK: im=h(TL,j,im,t)
     nx=TL[j+1].get('tr','cut') if j+1<len(TL) else ''; rem=s['t0']+s['dur']-t
     for T,q,sg in((tr,1-u/SELF.get(tr,1),1),(nx,1-rem/SELF.get(nx,1),-1)):
         if T in SELF and 0<q<=1.01:
@@ -206,15 +207,15 @@ def frame(TL,n):
             if T in('whip','whipR'): d=(1 if T=='whip' else -1)*sg; im=warp(im,1,dx=d*e*900); kx=int(e*330)|1; im=cv2.blur(im,(kx,1))
             elif T=='zoom': im=zoomblur(warp(im,1+(e*.6 if sg<0 else e*.35)),.45*e+.01); cab=max(cab,18*e)
             elif T=='spin': im=zoomblur(warp(im,1+.5*e,rot=sg*-e*.9),.25*e)
-            elif T=='glitch': im=glitch(im,q,n)
+            elif T=='glitch': im=glitch(im,q,n//2)
     if tr in('flash','zoom','whip','whipR','spin'): fl=max(fl,(.85 if tr=='flash' else .16)*math.exp(-u*9))
     if tr=='flash' and u<.5: cab=max(cab,14*math.exp(-u*8))
     if E: 
-        on=ONS[min(n,len(ONS)-1)]; cab=max(cab,E*5*b*b); a=E*5*b*b; im=warp(im,1.006,dx=a*math.sin(n*2.3),dy=a*math.cos(n*3.1)) if a>.6 else im
+        on=ONS[min(n,len(ONS)-1)]; cab=max(cab,E*5*b*b); a=E*5*b*b; im=warp(im,1.006,dx=a*math.sin(t*69),dy=a*math.cos(t*93)) if a>.6 else im
     im=ca(im,cab)
     # اشرطة سينمائية تنفتح مع اللازمة
     lv=0
-    for a,c in ((0,138),(BEATS[130]-.5,0),(BEATS[256]-.6,138),(BEATS[306],70),(BEATS[352]-.5,0),(BEATS[416],138)): lv=lerp(lv,c,ease((t-a)/1.0)) if t>=a else lv
-    if t<1: lv=138
-    if s['kind'] in('cutout','strip','tri','multi') : lv=0 if t>BEATS[130] else lv
+    for a,c in (BARS or ((0,138),(BEATS[130]-.5,0),(BEATS[256]-.6,138),(BEATS[306],70),(BEATS[352]-.5,0),(BEATS[416],138))): lv=lerp(lv,c,ease((t-a)/1.0)) if t>=a else lv
+    if t<1: lv=BARS[0][1] if BARS else 138
+    if s['kind'] in('cutout','strip','tri','multi') : lv=0 if BARS or t>BEATS[130] else lv
     return finish(im,n,bars=lv,flash=fl,fade=min(ease(t/.8+.02),ease((END-t)/2.2)),bloom=.0 if s.get('pal') else .38,expo=1+.07*E*b)

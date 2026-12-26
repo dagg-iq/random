@@ -1,6 +1,8 @@
 """python render.py still 12.3 45 ...   |   python render.py chunk START END out.mp4 (رقم الاطار)"""
 import sys, subprocess
-from timeline import *
+import os, importlib
+from engine import *
+_m=importlib.import_module(os.environ.get('FATENA_TL','timeline')); TL,NF,frame=_m.TL,_m.NF,_m.frame
 if sys.argv[1]=='still':
     for a in sys.argv[3:]: cv2.imwrite(f'{sys.argv[2]}/s{float(a):07.2f}.jpg',cv2.resize(frame(TL,int(float(a)*FPS)),(960,540),interpolation=cv2.INTER_AREA))
 else:

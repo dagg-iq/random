@@ -3,7 +3,7 @@ import os, math, functools
 import cv2, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 1920, 1080, int(os.environ.get('FATENA_FPS',30))
 WORK = os.environ.get('FATENA_WORK', 'work'); FONTS = os.environ.get('FATENA_FONTS', 'models')
 FACE = {1:(1236,270,155),2:(1275,360,195),3:(1320,316,175),4:(1249,444,150),5:(1217,393,125),
         6:(1224,444,150),7:(1217,399,200),8:(1204,270,200),9:(1217,322,190)}   # مركز الوجه، ارتفاع الرأس
