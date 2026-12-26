@@ -43,8 +43,9 @@ def frame_img(ts,S,i):
     for t in ts:
         o=t.image;t.image=bpy.data.images.load(p)
     if o: bpy.data.images.remove(o)
-def street_word(tx,S,pos,size):
-    o=text(tx,GOLD(),'k',size,.13,.013);o.location=pos;f=text(tx,mat('win',(0,0,0)),'k',size,.0005,0);f.data.offset=-.012;f.parent=o;f.scale=(1,1,1);f.rotation_euler=(0,0,0);f.location=(0,0,.13+.013+.002);t=window(f.data.materials[0],S);return o,f,t
+def solid_word(tx,pos,size):                              # عاج مضيء بحواف ذهب: يُقرأ فوق المسنّنات
+    o=text(tx,GOLD(),'t',size,.13,.010);o.location=pos;m=mat('ivory',(0,0,0));n=m.node_tree.nodes;e=n.new('ShaderNodeEmission');e.inputs[0].default_value=(.92,.70,.42,1);e.inputs[1].default_value=1.0;m.node_tree.links.new(e.outputs[0],n['Material Output'].inputs['Surface'])
+    f=text(tx,m,'t',size,.0005,0);f.data.offset=-.004;f.parent=o;f.scale=(1,1,1);f.rotation_euler=(0,0,0);f.location=(0,0,.13+.010+.002);return o,f,None
 def io(t,a,b): x=min(max((t-a)/(b-a),0),1);return x*x*(3-2*x)
 def out(t,a,b,p=4): return 1-(1-min(max((t-a)/(b-a),0),1))**p
 if __name__=='__main__':
@@ -58,16 +59,15 @@ if __name__=='__main__':
     for y,p,c in((-3.5,260,(1,.72,.40)),(5.5,520,(1,.66,.32)),(13,900,(1,.62,.28)),(24,2600,(1,.70,.38))):
         L=bpy.data.lights.new('p','POINT');L.energy=p;L.color=c;L.shadow_soft_size=.5;o=bpy.data.objects.new('p',L);bpy.context.collection.objects.link(o);o.location=(.6,y,.9)
     area((-5,-5,5),(0,3,0),2.5,900,(1,.86,.66),1.);area((6,-3,-3),(0,4,0),3,420,(.45,.60,1.))
-    c=cam((0,-9,0),(0,0,0),30,8,1.6);w1=street_word('يوم',S,(1.42,0,.08),1.56);w2=street_word('واحد',S,(-1.38,0,.08),1.56)
+    c=cam((0,-9,0),(0,0,0),30,8,1.6);w1=solid_word('يوم',(1.42,0,.08),1.95);w2=solid_word('واحد',(-1.38,0,.08),1.95)
     x1,x2=1.62*.0,0;gap=.36;tw=w1[0]['w']+w2[0]['w']+gap;p1=tw/2-w1[0]['w']/2;p2=-tw/2+w2[0]['w']/2
     LT=[(o.data,o.data.energy) for o in s.objects if o.type=='LIGHT']
     f0,f1=round(a*30),round(b*30);k=f0
     while k<f1:
         i=int(k);p=f'{O}/{i:05d}.png';k+=step
         if os.path.exists(p): continue
-        t=i/30;u=t-T0;dm=1-.84*io(t,25.45,25.95)
+        t=i/30;u=t-T0;dm=1-.88*io(t,25.45,25.95)
         for q,e0 in LT: q.energy=e0*dm              # المسنّنات تخفت حين تصل الكلمة
-        frame_img((w1[2],w2[2]),S,i)
         for d,(e) in enumerate(D):
             r0=(.16 if d%2 else -.16)*(u+1)+d*.7;e.rotation_euler=(0,r0,0)
             for ch in e.children:

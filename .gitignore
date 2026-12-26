@@ -2,3 +2,6 @@ __pycache__/
 *.npy
 video/assets/voice/
 output/
+
+# خط ثمانية: رخصته تمنع إعادة نشر ملفاته، يُنزَّل من thmanyah.com
+video/assets/fonts/thmanyah/

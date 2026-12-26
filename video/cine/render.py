@@ -1,6 +1,7 @@
 """النسخة السينمائية. python3 render.py <مواد> <خرج> [من إلى] — يحتاج cache/ و hb.npy (من sound.py) و film/"""
 import sys,os,subprocess,multiprocessing as mp
-import kit,core,ages as A0,intro2 as intro,ages3 as ages,eye3 as eye,desert2 as desert,now3 as now
+import kit,core,ages as A0,intro2 as intro,ages3 as ages,eye3 as eye,desert2 as desert,now3 as now,theme
+theme.install()
 S,OUT=sys.argv[1:3]
 kit.init(S);A0.init(S);intro.init(S);now.init(S)
 CUT=[(3.30,intro),(21.35,ages),(29.6,eye),(55.65,desert),(99,now)]

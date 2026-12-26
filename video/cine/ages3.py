@@ -9,8 +9,8 @@ FOG=f32([.172,.180,.196])
 def base(k,t):                                            # اللقطة كاملة: ضوء دافئ، ثم موت الضوء
     s=A[k];tt=min(t,s['d']+.0);G,M=A2.shot(k,t);M=np.maximum(M,BODY()*ss(t,s['d']+.05,s['d']+.35)) if k==2 and t>s['d'] else M;d=max(0,t-s['d']);cold=out(t,s['d'],s['d']+.30,2);off=ss(d,.02,.52)
     q=cv2.resize(M,(W//8,H//8),interpolation=cv2.INTER_AREA);sh=cv2.resize(cv2.GaussianBlur(q,(0,0),7),(W,H));B=cv2.GaussianBlur(G,(0,0),2.2)
-    bg=grade(B*.62,cold)*(1-.30*sh)[...,None];p=grade(G*1.06,cold);ray=np.exp(-(((GX/W-.80)+(GY/H)*.55)/.16)**2)*(1-GY/H)**.7;bg=bg+(ray*.17*(1-off))[...,None]*f32([1,.80,.52])
-    rim=cl(M-cv2.GaussianBlur(np.roll(M,(5,-8),(0,1)),(0,0),4))*M;p=p+(rim*.20)[...,None]*(AMB*(1-cold)+f32([.5,.55,.6])*cold)
+    bg=grade(B*.74,cold)*(1-.26*sh)[...,None];p=grade(G*1.06,cold);ray=np.exp(-(((GX/W-.80)+(GY/H)*.55)/.16)**2)*(1-GY/H)**.7;bg=bg+(ray*.17*(1-off))[...,None]*f32([1,.80,.52])
+    rim=cl(M-cv2.GaussianBlur(np.roll(M,(5,-8),(0,1)),(0,0),4))*M;p=p+(rim*.09)[...,None]*(AMB*(1-cold)+f32([.5,.55,.6])*cold)
     if off>0:                                             # ضباب بارد يضيء خلف الظل
         n=fog(t);h=(np.exp(-(((GX/W-FC[k][0])/.42)**2+((GY/H-.36)/.50)**2))*(.72+.42*n))[...,None]*FOG*2.1;bg=bg*(1-.62*off)+h*off;p=p*(1-.965*off)+(rim*.26*off)[...,None]*f32([.62,.72,.88])
     if k: bg=bg*A2.LOW;p=p*A2.LOW
@@ -73,12 +73,12 @@ def emp():
 def text(a,t):
     for k,s in enumerate(A):
         if s['sm'] and s['sm'][0][1]-.05<=t<s['d']-.55:
-            y=.60 if k!=1 else .655;x=.30 if k==2 else WD[k][0][3]+WD[k][0][5]/2+(.17 if k==3 else 0);a=small(a,t,s['sm'],x,y,74,WD[k][0][2]-.05)
+            y=.585 if k!=1 else .635;x=.30 if k==2 else WD[k][0][3]+WD[k][0][5]/2+(.17 if k==3 else 0);a=small(a,t,s['sm'],x,y,74,WD[k][0][2]-.05)
         if s['hit'] and s['d']-.05<=t<s['d']+.75:
             q=t-s['d'];cx=(.635,.5,.5)[k];cy=(.60,.765,.79)[k];a=big(a,'matat' if k==0 else 'mat',t,s['d'],cx,cy,(.50,.36,.35)[k],T[k][0]-.10+.05*(k==0),gl=.12,col=RED,slam=True,l=.2+q*1.1,push=.08)
     if t>=16.78:
         a=a*(1-.35*ss(t,16.8,16.9)*(1-ss(t,17.25,17.5)));a=big(a,'sanamut',t,16.83,.5,.5,.78,17.24,gl=.22,col=RED,slam=True,push=.10,l=.1+(t-16.8)*1.4)
-        if t>17.40: a=small(a,t,[('عندما',17.52),('نغادر',17.84)],.5,.335,110,19.7,center=True,k='a');a=big(a,'hayat',t,18.20,.5,.555,.38,19.7,gl=.16)
+        if t>17.40: a=small(a,t,[('عندما',17.52),('نغادر',17.84)],.5,.300,104,19.7,center=True,k='a');a=big(a,'hayat',t,18.20,.5,.555,.36,19.7,gl=.16)
     return a
 def scene(t):
     u=0.

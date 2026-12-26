@@ -43,11 +43,11 @@ def back(t):
     o=t*330;n=noise(31);n=np.hstack([n,n[:,::-1]]);dr=np.stack([np.roll(n,(int(o*v),int(j*200)),(1,0))[:,:W] for j,v in((0,1.),(1,1.6))]).prod(0);w=np.exp(-((GY-H*.71)/95)**2)*cl(dr*2.2-.75);hc=f32([.10,.13,.22])*(1-dawn)+f32([.95,.60,.34])*dawn;a=a*(1-.22*w[...,None])+(w*.22)[...,None]*hc*1.4
     tx,tf=cams(t);zo=8.2;k=zo/(zo-tf*np.cos(PT));M=f32([[k,0,W/2*(1-k)-FL*tx/(zo-tf)],[0,k,H/2*(1-k)+FL*tf*np.sin(PT)/(zo-tf)]])
     L=cv2.warpAffine(np.dstack([tone(mixl(R,d1,d2,1.25)/np.maximum(R['amb'][...,3:],.05))*ob[...,None],ob]),M,(W,H),flags=cv2.INTER_CUBIC);return blendp(a,cl(L)),dawn
-VX=.40;PL=['v1','v2','v3','v4','v5','v6','v7']
+VX=.46;PL=['v1','v2','v3','v4','v5','v6','v7']
 def verse(a,t):
     for (s,size,y,t1,ws),pn in zip(D.L_,PL):
         if not ws[0][1]-.1<=t<t1+(.6 if t1<37 else 1.15): continue
-        f=font('n',size);tot=f.getlength(s,**KW)*.98;cx=W*max(VX,(tot/2+70)/W);x0=cx+tot/2;p=x0+60;done='';fl=f.getlength(s,**KW)
+        f=font('n',size);tot=f.getlength(s,**KW)*.98;cx=W*max(VX,(tot/2+260)/W);x0=cx+tot/2;p=x0+60;done='';fl=f.getlength(s,**KW)
         for w,b,e in ws:
             l0=f.getlength(done,**KW) if done else 0;done=(done+' '+w).strip();l1=f.getlength(done,**KW);l0*=.98;l1*=.98;u=min(1,max(0,(t-b+.05)/(e-b)));u=1-(1-u)**1.7
             if t>=b-.05: p=x0-l0-(l1-l0)*u-(70 if u>=1 and w==ws[-1][0] else 10)

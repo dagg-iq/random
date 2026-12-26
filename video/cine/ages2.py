@@ -5,10 +5,11 @@ A=G_.A
 for k,(z,c) in enumerate(((1.0,(.40,.40)),(1.52,(.70,.38)),(1.0,(.50,.60)),(1.42,(.665,.37)))): A[k]['z']=z;A[k]['c']=c
 A[2].update(o=17.,v=.135)
 #      لوحة، زمن، خروج، مركز س، ص، عرض
-WD=[[('tufulatuna',3.42,99,.665,.41,.56)],[('murahaqa',6.52,8.60,.50,.82,.48),('shababuna',8.72,99,.50,.80,.37)],[('kuhula',11.05,12.20,.50,.835,.36),('kuhulatuna',12.32,99,.50,.832,.37)],[('shaykhukha',14.36,99,.50,.825,.52)]]
+WD=[[('tufulatuna',3.42,99,.695,.40,.50)],[('murahaqa',6.52,8.60,.50,.82,.44),('shababuna',8.72,99,.50,.80,.37)],[('kuhula',11.05,12.20,.50,.835,.36),('kuhulatuna',12.32,99,.50,.832,.37)],[('shaykhukha',14.36,99,.50,.825,.48)]]
+def tight(m): return cl((cv2.GaussianBlur(m,(0,0),3.2)-.52)/.44)       # القناع داخل الحدّ: لا هالة بيضاء حول الرأس
 def shot(k,t,tw=None):
     s=A[k];n=len(up(s['n']))-1;x=min(max(s['o']+(min(t,s['d'])-s['a'])*29.97*s['v'],0),n);i=int(x);m=up(s['n']+'_m');f=x-i;M=(m[i].astype(f32)*(1-f)+m[min(i+1,n)]*f)/255
-    g=slowf(s['n'],x);g=cv2.GaussianBlur(g,(0,0),2.0) if k in(1,3) else g;g=fit(g,s['z'],*s['c']);return (cl(g+.25*(g-cv2.GaussianBlur(g,(0,0),14))) if k in(1,3) else crisp(g)),cl(fit(M,s['z'],*s['c']))
+    g=slowf(s['n'],x);g=cv2.GaussianBlur(g,(0,0),2.0) if k in(1,3) else g;g=fit(g,s['z'],*s['c']);return (cl(g+.25*(g-cv2.GaussianBlur(g,(0,0),14))) if k in(1,3) else crisp(g)),tight(cl(fit(M,s['z'],*s['c'])))
 def words(a,k,t,cold):
     for n,t0,t1,x,y,w in WD[k]: a=big(a,n,t,t0,x,y,w,t1,cold,gl=.10*(1-cold),push=.02 if t<A[k]['d'] else 0,l=None if t<A[k]['d'] else .55)
     return a

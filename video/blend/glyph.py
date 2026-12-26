@@ -1,9 +1,9 @@
 """نص عربي مشكّل (HarfBuzz) ← منحنيات Blender موحّدة بلا تداخل."""
 import uharfbuzz as hb,pathops,os
-F={'a':('Alexandria.ttf',{'wght':800}),'k':('Alexandria.ttf',{'wght':900}),'n':('NotoNastaliqUrdu.ttf',{'wght':650})}
+F={'a':('Alexandria.ttf',{'wght':800}),'k':('Alexandria.ttf',{'wght':900}),'n':('NotoNastaliqUrdu.ttf',{'wght':650}),'t':('thmanyah/thmanyahserifdisplay-Black.otf',{})}
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','assets','fonts')
 def path(txt,k='a'):
-    fn,v=F[k];face=hb.Face(hb.Blob.from_file_path(os.path.join(D,fn)));f=hb.Font(face);f.set_variations(v);b=hb.Buffer();b.add_str(txt);b.guess_segment_properties();hb.shape(f,b);u=face.upem;x=0;P=pathops.Path();pen=P.getPen()
+    fn,v=F[k];face=hb.Face(hb.Blob.from_file_path(os.path.join(D,fn)));f=hb.Font(face);v and f.set_variations(v);b=hb.Buffer();b.add_str(txt);b.guess_segment_properties();hb.shape(f,b);u=face.upem;x=0;P=pathops.Path();pen=P.getPen()
     for i,p in zip(b.glyph_infos,b.glyph_positions):
         ox,oy=(x+p.x_offset)/u,p.y_offset/u;q=lambda X,Y:(X/u+ox,Y/u+oy);fs=hb.DrawFuncs()
         fs.set_move_to_func(lambda X,Y,c:pen.moveTo(q(X,Y)));fs.set_line_to_func(lambda X,Y,c:pen.lineTo(q(X,Y)));fs.set_quadratic_to_func(lambda a,b_,X,Y,c:pen.qCurveTo(q(a,b_),q(X,Y)));fs.set_cubic_to_func(lambda a,b_,c1,d,X,Y,c:pen.curveTo(q(a,b_),q(c1,d),q(X,Y)));fs.set_close_path_func(lambda c:pen.closePath());f.draw_glyph(i.codepoint,fs,None);x+=p.x_advance
