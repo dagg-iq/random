@@ -43,10 +43,11 @@ def scene(t):
         if t>25.0: k['ab']=1.2+14*(t-25)/.34;k['flash']=.30*((t-25)/.34)**3
         return a,k
     if t<26.98:
-        i=round(t*30-.003);a=cv2.imread(f'{kit.P}/3d/cl4/{i:05d}.png');a=cv2.cvtColor(cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC),cv2.COLOR_BGR2RGB).astype(f32)/255
-        l=a.mean(2,keepdims=True);a=a*1.12;a=a+(np.exp(-((GX-W/2)**2+(GY-H/2)**2)/(W*.20)**2)*.10)[...,None]*AMB*(1-ss(t,26.6,26.9))
+        i=min(801,round(t*30-.003));a=cv2.imread(f'{kit.P}/3d/cl5/{i:05d}.png');a=cv2.cvtColor(cv2.resize(a,(W,H),interpolation=cv2.INTER_CUBIC),cv2.COLOR_BGR2RGB).astype(f32)/255
+        v=max(0,(t-26.70)/.28);z=1+.10*v*v;a=cv2.warpAffine(a,f32([[z,0,W/2*(1-z)],[0,z,H/2*(1-z)]]),(W,H),flags=cv2.INTER_LINEAR);a=a*1.12*(1-ss(t,26.76,26.95));   # تنطفئ الساعة، ثم تشتعل الشمعة
+        a=a+(np.exp(-((GX-W/2)**2+(GY-H/2)**2)/(W*.20)**2)*.10)[...,None]*AMB*(1-ss(t,26.6,26.9))
         if 26.45<t<26.93: a=small(a,t,[('زيادة',26.52)],.5,.87,150,26.84,center=True,k='a',col=BONE)
-        d=min([t-x for x in(25.34,25.55,25.98) if t>=x]);k.update(ab=1.2+8*np.exp(-d*8),shake=7*np.exp(-d*9),flash=.30*np.exp(-(t-25.34)*12)+.25*ss(t,26.90,26.98),bloom=.55);return a,k
+        d=min([t-x for x in(25.34,25.55,25.98) if t>=x]);k.update(ab=1.2+8*np.exp(-d*8),shake=7*np.exp(-d*9),flash=.30*np.exp(-(t-25.34)*12),bloom=.55);return a,k
     g=shotf('flame',int(2+(t-26.98)*29));b=max(0,(t-27.78)/.34);h,w=g.shape
     if b>0: yy,xx=np.mgrid[0:h,0:w].astype(f32);s=1-yy/h;g=cv2.remap(g,xx-b*680*s**1.5,yy-(b**2)*240*s,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
     p=max(0,1-b)**1.4*(1+.08*np.sin(t*47)+.05*np.sin(t*83));f=fit(g,1.12,.47,.60);dk=1-cl((GX/W-.66)/.10)*.96;f=cl(f*1.25-.13)*dk;a=lut((0,(0,0,0)),(.35,(.42,.10,.015)),(.7,(1.,.55,.14)),(1,(1.,.95,.78)))[(cl(f)*255).astype(np.uint8)]*p

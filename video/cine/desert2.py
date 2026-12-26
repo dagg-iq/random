@@ -36,8 +36,8 @@ def back(t):
     qx,qy=GX.copy(),GY.copy()
     for _ in range(4): zq=cv2.remap(z0,qx,qy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);px,py=proj(qx,qy,zq,t);qx=(qx-(px-GX)).astype(f32);qy=(qy-(py-GY)).astype(f32)
     rm=lambda m:cv2.remap(m,qx,qy,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE);g=rm(mixl(B,d1,d2,clouds(t)[...,None]));a_=cl(rm(ga));zz=cv2.remap(z0,qx,qy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-    hz=f32([.030,.042,.085])*(1-dawn)+f32([.80,.36,.14])*dawn;f=((1-np.exp(-(zz/330)**1.2))*.85)[...,None];g=tone(g*(1-f)+hz*f*.8)
-    s=D.sky(t,dawn);s=s*(1-cl((46-np.sqrt((GX-W*(.075+.001*(t-30)))**2+(GY-H*(.20+.004*(t-30)))**2))/2)*.97*max(0,1-1.6*dawn)**2)[...,None];s=D.moon(s,t,dawn);x,y=W*.5+FL*np.tan(np.radians(-3)),H/2+FL*np.tan(np.radians(4.6-(-3.6+9.8*ss(t,51.6,61.5))));q=np.sqrt((GX-x)**2+(GY-y)**2)
+    hz=f32([.030,.042,.085])*(1-dawn)+f32([.80,.36,.14])*dawn;f=((1-np.exp(-(zz/330)**1.2))*.85)[...,None];g=tone(g*(1-f)+hz*f*.8);g=g**(1-.16*(1-dawn))*(1+.16*(1-dawn))
+    s=D.sky(t,dawn);s=s*(1+.35*(1-dawn));s=s*(1-cl((46-np.sqrt((GX-W*(.075+.001*(t-30)))**2+(GY-H*(.20+.004*(t-30)))**2))/2)*.97*max(0,1-1.6*dawn)**2)[...,None];s=D.moon(s,t,dawn);x,y=W*.5+FL*np.tan(np.radians(-3)),H/2+FL*np.tan(np.radians(4.6-(-3.6+9.8*ss(t,51.6,61.5))));q=np.sqrt((GX-x)**2+(GY-y)**2)
     s=s+(cl((46-q)/3)*1.1+(.60*np.exp(-q/120)+.26*np.exp(-q/520))*dawn)[...,None]*f32([1.,.74,.42]);a=s*(1-a_[...,None])+g*a_[...,None]
     a=a+(np.exp(-q/360)*.13*dawn)[...,None]*f32([1.,.62,.30])
     o=t*330;n=noise(31);n=np.hstack([n,n[:,::-1]]);dr=np.stack([np.roll(n,(int(o*v),int(j*200)),(1,0))[:,:W] for j,v in((0,1.),(1,1.6))]).prod(0);w=np.exp(-((GY-H*.71)/95)**2)*cl(dr*2.2-.75);hc=f32([.10,.13,.22])*(1-dawn)+f32([.95,.60,.34])*dawn;a=a*(1-.22*w[...,None])+(w*.22)[...,None]*hc*1.4
@@ -61,5 +61,5 @@ def verse(a,t):
 def scene(t):
     a,d=back(t);a=a*ss(t,29.6,31.4)
     if t<33.95:
-        e=ss(t,33.3,33.9);u=ss(t,29.75,30.5);im,b=plate('v/malik');a=lay(a,stamp(im,b,W*.40,H*.80+18*(1-u),W*.30,0,9*(1-u)),u*(1-e),.7);a=small(a,t,[('وهو',30.2),('يحتضر',30.35)],.40,.945,46,33.3,center=True,col=f32([.72,.72,.76]))
+        e=ss(t,33.3,33.9);u=ss(t,29.75,30.5);im,b=plate('v/malik');a=lay(a,stamp(im,b,W*.40,H*.775+18*(1-u),W*.30,0,9*(1-u)),u*(1-e),.7);a=small(a,t,[('وهو',30.2),('يحتضر',30.35)],.40,.925,64,33.3,center=True,col=f32([.86,.83,.77]))
     return verse(a,t),dict(ab=1.,bloom=.35)

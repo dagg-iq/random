@@ -59,8 +59,8 @@ if __name__=='__main__':
     for y,p,c in((-3.5,260,(1,.72,.40)),(5.5,520,(1,.66,.32)),(13,900,(1,.62,.28)),(24,2600,(1,.70,.38))):
         L=bpy.data.lights.new('p','POINT');L.energy=p;L.color=c;L.shadow_soft_size=.5;o=bpy.data.objects.new('p',L);bpy.context.collection.objects.link(o);o.location=(.6,y,.9)
     area((-5,-5,5),(0,3,0),2.5,900,(1,.86,.66),1.);area((6,-3,-3),(0,4,0),3,420,(.45,.60,1.))
-    c=cam((0,-9,0),(0,0,0),30,8,1.6);w1=solid_word('يوم',(1.42,0,.08),1.95);w2=solid_word('واحد',(-1.38,0,.08),1.95)
-    x1,x2=1.62*.0,0;gap=.36;tw=w1[0]['w']+w2[0]['w']+gap;p1=tw/2-w1[0]['w']/2;p2=-tw/2+w2[0]['w']/2
+    c=cam((0,-9,0),(0,0,0),30,8,1.6);w1=solid_word('يوم',(1.42,0,.08),1.84);w2=solid_word('واحد',(-1.38,0,.08),1.84)
+    x1,x2=1.62*.0,0;gap=.66;tw=w1[0]['w']+w2[0]['w']+gap;p1=tw/2-w1[0]['w']/2;p2=-tw/2+w2[0]['w']/2
     LT=[(o.data,o.data.energy) for o in s.objects if o.type=='LIGHT']
     f0,f1=round(a*30),round(b*30);k=f0
     while k<f1:
