@@ -28,7 +28,7 @@ def creak(a,b,f0,f1,g):
     d=b-a; n=int(d*SR); q=np.arange(n)/SR; f=np.interp(q,[0,d*.5,d],[f0,f1,f0*.8])*(1+.03*np.interp(q,np.linspace(0,d,16),rng.standard_normal(16))); ph=np.cumsum(f)/SR; x=((ph%1)<.10)*1.; x=bp(x-x.mean(),300,2600)*np.sin(np.pi*q/d)**.7*np.interp(q,np.linspace(0,d,10),rng.uniform(.3,1,10)); put(S,x,a,g); put(R,x,a,g*.5)
 def whoosh(c,w,g,lo=160,hi=1800):
     x=bp(noise(w),lo,hi)*np.sin(np.pi*np.linspace(0,1,int(w*SR)))**2; put(S,x,c-w*.6,g); put(R,x,c-w*.6,g*.35)
-creak(2.98,3.22,150,310,.10); knock(3.36,.55); knock(3.41,.35); whoosh(3.70,1.1,.16)
+creak(2.86,3.10,150,310,.10); knock(3.22,.55); knock(3.28,.35); whoosh(3.60,1.3,.17)
 # far artillery, never close
 for a,g in ((4.52,.55),(4.66,.28),(4.84,.2),(5.96,.16),(6.31,.18)): x=boom(74,30,1.3,3.4,1.8)+bp(noise(1.3),40,260)*ex(1.3,4.5,.01)*1.2; put(Wd,x,a,.10*g); put(S,x,a,.20*g)
 whoosh(6.95,.8,.15); 
@@ -40,6 +40,11 @@ rain=np.stack([bp(noise(DUR),1500,7500),bp(noise(DUR),1500,7500)],1); S+=rain*en
 q=np.arange(int(.35*SR))/SR; dp=np.sin(2*np.pi*np.cumsum(620+1500*np.clip(q/.05,0,1)**1.6)/SR)*np.exp(-q*26)*np.clip(q/.002,0,1)
 for a,g in ((15.25,1.),(17.55,.7)): put(S,dp,a,.13*g); put(Wd,dp,a,.22*g)
 put(S,boom(82,40,.8,5,1.5),16.42,.28); creak(19.1,19.75,240,420,.045); whoosh(20.0,1.5,.16,120,900)
+# a chisel, close and quiet, for each carved word
+_r2=np.random.default_rng(77)
+for a0 in (22.22,22.76,23.18):
+    for k in range(5):
+        a=a0+k*.075+_r2.uniform(-.012,.012); n=int(.09*SR); x=bp(_r2.standard_normal(n),1400,5200)*np.exp(-np.arange(n)/SR*60); y=np.sin(2*np.pi*(2350+_r2.uniform(-150,150))*np.arange(n)/SR)*np.exp(-np.arange(n)/SR*95)*.35; put(S,x+y,a,.045*_r2.uniform(.6,1)); put(R,x,a,.02)
 hb=[(20.7,.35),(21.6,.45),(22.4,.55),(23.1,.7)]
 def heart(a,g): put(S,boom(76,42,.22,20,1.8),a,.42*g); put(S,boom(64,38,.22,22,1.6),a+.235,.28*g)
 for a,g in hb: heart(a,g)

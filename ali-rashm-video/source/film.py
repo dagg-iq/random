@@ -1,4 +1,5 @@
 from eng import *
+from fx import *
 DUR=31.0
 D_=lambda k: I(k+'_d')
 def col(a,b,k): return hx(a)*(1-k)+hx(b)*k
@@ -22,51 +23,63 @@ def leaf(L,hx_,y0,y1,w,th,side,c,d):
     s=np.array([[0,0],[w0,0],[w0,h0],[0,h0]],F4) if side>0 else np.array([[w0,0],[0,0],[0,h0],[w0,h0]],F4)
     if abs(q[0,0]-q[1,0])<1.2: return None
     M=cv2.getPerspectiveTransform(s,q); a=cv2.warpPerspective(np.dstack([L,np.ones((h0,w0),F4)]),M,(W,H),flags=cv2.INTER_AREA); sh=.55+.45*abs(np.cos(th)); a[...,:3]*=sh; return a
+def sm5(x): x=float(np.clip(x,0,1)); return x**3*(x*(6*x-15)+10)
+def push(t):
+    """distance travelled toward the house. one curve from the first frame to the rooftop: creep, a breath back, then through"""
+    return .068*ss(0,3.0,t)+.0*t-.020*np.exp(-((t-2.78)/.16)**2)+1.50*sm5((t-2.62)/1.74)
+def pz(D,p): return D/max(D-p,.02)
+DN=2.75; PE=.068+1.50
+def zN(t): return pz(DN,push(t))/pz(DN,PE)
+def hinge(t):
+    """latch gives, leaves are thrown open, strike the wall and come back a little"""
+    if t<2.90: return .05
+    if t<3.22: x=(t-2.90)/.32; return .05+(np.pi*.97-.05)*(x*x*(1.9-.9*x))
+    q=t-3.22; return np.pi*.97-.30*abs(np.sin(q*15))*np.exp(-q*7)
 def S_A(t):
-    wall,lf,rt=A_pl(); s=1664/390.; wd=D_('8716cd35')
-    op=eo(3.02,3.40,t,2.2); shake=np.exp(-max(0,t-3.04)*7)*(t>3.04)
-    go=ei(3.08,4.0,t,2.5); zoom=1.0+.075*ss(0,3.1,t)+go*7.5
-    wx,wy=146*s,296*s; cx=lerp(842,wx,ss(2.95,3.65,t)); cy=lerp(1262,wy,ss(2.95,3.7,t)); cx=lerp(cx,wx,min(1,go*3)); cy=lerp(cy,wy,min(1,go*3))
-    c=Cam(cx,cy,1385,zoom,np.radians(-2.2+3.0*ss(0,3.4,t)+.5*wob(t,1,.4)+shake*1.0*np.sin(t*70)),12*wob(t,2)+shake*14*np.sin(t*90),14*wob(t,3)+shake*10*np.cos(t*83),kz=.55 if t<3.1 else .55+.35*ss(3.1,3.7,t),d0=.16,px=-26*(t-1.8))
-    # words live on the plaster under the sill
-    pl=wall.copy(); L_=[("من عدها",1.32),("وعرفت",1.77),("بنشـغة",2.19),("المكتـــول",2.65)]; TX=None
-    for i,(w,t0) in enumerate(L_):
-        t1=L_[i+1][1] if i+1<len(L_) else 9
-        if t0-.04<=t<t1-.02:
-            f=int((t-t0+.04)*FPS); j=f//3; n=len(MORPH); last=i==3
-            fn=MORPH[(i*3+j)%n] if (j<4 if last else True) else SOLO
-            m=tx(w.replace('ـ','') if fn in('ArefRuqaa','Rakkas') else w,fn,int([330,290,300,395][i]*(.78 if fn in('ArefRuqaa','Rakkas') and i>1 else 1))); TX=(m,ss(-.04,.05,t-t0),last)
-    lit=lampi(t); LT=np.zeros((int(269*s),int(108*s)),F4)
-    if TX:
-        m,a,last=TX; hh,ww=m.shape; x0,y0=(LT.shape[1]-ww)//2,int(.50*LT.shape[0]-hh/2); sx=max(0,-x0); m_=m[:,sx:sx+LT.shape[1]]; x0=max(0,x0); LT[y0:y0+hh,x0:x0+m_.shape[1]]=m_*a
-    img,d=shoot(pl,c,wd.clip(0,.30))
-    # moon grade
-    g=duo(img,TEAL,.93,1.45,.02,.92)*.80
-    # interior goes to pure dark so the next night can grow in it
-    u,v=c.inv(X,Y,.13); ins=ss(98*s,106*s,u)*(1-ss(190*s,198*s,u))*ss(166*s,174*s,v)*(1-ss(424*s,430*s,v)); g*=(1-.92*ins)[...,None]
-    mt=np.zeros((H,W),F4)
-    th=lerp(.05,np.pi*.985,op)+.06*np.sin(t*2.3)*(1-op)+shake*.05*np.sin(t*60)
-    for L,hx_,sd,ww_ in ((lf,91*s,1,54*s),(rt,199*s,-1,54*s)):
-        hw_=LT.shape[1]//2; wd_=LT[:,:hw_] if sd>0 else LT[:,hw_:]
-        # inside face = mirrored when the leaf swings past 90 deg, so the paint keeps its place on the wood
-        tl=np.zeros(L.shape[:2],F4); wq=cv2.resize(wd_,(L.shape[1],L.shape[0]),interpolation=cv2.INTER_AREA); L3=np.dstack([L,wq[:,::-1] if False else wq])
-        q=leaf(L3,hx_,161*s,430*s,ww_,th if sd>0 else th*.985,sd,c,.17)
-        if q is not None:
-            al=blur(q[...,4],1.); wm=q[...,3]; rgb=duo(q[...,:3]/np.maximum(q[...,4:],1e-3),TEAL,.95,1.15,.0,.75)*.62; wl_=.72+.55*np.clip(lum(rgb)*3,0,1); mt=np.maximum(mt,wm*wl_*(th<1.45))
-            sd_=blur(np.roll(al,int(10*zoom),1),9*min(zoom,3))*(1-al); g*=(1-.55*sd_)[...,None]; g=g*(1-al[...,None])+rgb*al[...,None]
-    # lamp: only warm thing in a cold street
-    lx,ly=c.fwd(313*s,264*s,.20); z=zoom
-    warm=rad(lx,ly,520*z,1.35)*lit; wl=lum(img)[...,None]*hx('ff9a4a')*1.65; g=screen(g,np.clip(wl*warm[...,None],0,1)*.75)
-    if TX and op>0:                                   # leaves gone, the word stays hanging in the dark room
-        M1=np.zeros(ins.shape,F4); px_,py_=c.fwd(145*s,296*s,-.25); mm=tx('المكتـــول',SOLO,395*1080/1385); zz=zoom*(1+c.kz*(-.25-c.d0))/(1+c.kz*(-c.d0*.0)); M1=place(mm,px_,py_,min(zz*1.05,6))*ins*(1-ss(3.55,3.8,t)); mt=np.maximum(mt,M1*(th>.35))
-    top=1-ss(92*s,152*s,v); g*=(1-.93*top)[...,None]                       # the eaves swallow the ornament
-    if TX:
-        red=ss(2.65,2.8,t) if TX[2] else 0.; g=screen(g,blur(mt,15)[...,None]*lerp(hx('bff4ee')*.45,hx('ff3214')*1.3,red)); k=np.clip(mt,0,1)[...,None]; g=g*(1-k)+lerp(hx('f3fffb'),hx('ffd9c8'),red)*k
-    lc=Cam(**{**{k:v_ for k,v_ in c.__dict__.items() if k not in('s','self')}}); 
-    lp,_=shoot(pm(I('A_lamp')),lc,.55); a=lp[...,3:]; rgb=duo(lp[...,:3]/np.maximum(a,1e-3),TEAL,.95,1.2,0,.9)*.55
-    gx,gy=c.fwd(313*s,264*s,.55); gl=rad(gx,gy,46*z,2.4,.8)*lit; rgb=rgb+gl[...,None]*hx('ffc27a')*1.5; bl=3+16*go; lpb=np.dstack([rgb*a,a[...,0]]); lpb=blur(lpb,bl) if go>.02 else lpb; g=over(g,lpb)
-    g=screen(g,(rad(gx,gy,60*z,1.6)*.85)[...,None]*hx('ffb061')*lit); g=screen(g,(rad(gx,gy,330*z,1.1)*.34)[...,None]*hx('ff8a3c')*lit)
-    fog=blur(smoke(t,t0=3),12); g=screen(g,(fog*.10*(.4+Y/H))[...,None]*hx('8fc9c9')) 
+    wall,lf,rt=A_pl(); s=1664/390.; wd=I('A_dep'); p=push(t); zw=pz(1.,p) if p<.97 else 99; go=ss(2.9,3.6,t)
+    bank=np.radians(-2.2+2.6*ss(0,3.4,t)+1.5*np.sin(np.pi*np.clip((t-2.9)/1.3,0,1))+.5*wob(t,1,.4)); hit=np.exp(-max(0,t-3.22)*13)*(t>=3.22); sx,sy=12*wob(t,2)*(1+go),14*wob(t,3)*(1+go)+hit*9*np.sin((t-3.22)*55)
+    wx,wy=145.5*s,296*s; k=ss(2.2,3.42,t); cx=lerp(842,wx,k); cy=lerp(1262,wy,k); g=np.zeros((H,W,3),F4)
+    # ---- what is beyond: the dark room, dust in it, and the night growing at the far end
+    zn=zN(t); far=ss(3.05,3.75,t)
+    if far>0:
+        n_=S_B(t,zn,False); hole=np.exp(-((np.hypot((X-W/2)/(W*.62),(Y-H*.5)/(H*.56)))/max(.05,lerp(.42,2.3,ss(3.2,4.0,t))))**3.2); g=n_*(hole*far)[...,None]
+    lit=lampi(t); air=blur(smoke(t,t0=5),16); g=screen(g,(air*.12*go*(1-ss(3.7,4.0,t)))[...,None]*hx('7fb4b8'))
+    if t>2.9: g=dust3d(g,p,t,ss(2.95,3.25,t)*(1-ss(3.85,4.2,t)),'ffd2a0')
+    if zw<4.6:
+        c=Cam(cx,cy,1385,zw,bank,sx,sy,kz=.50+.75*ss(.25,.7,p),d0=.13,px=-26*(t-1.8))
+        room=g; u,v,d=grid(c,wd,2); img=np.maximum(cv2.remap(wall,u,v,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101),0); w_=duo(img,TEAL,.93,1.45,.02,.92)*.80
+        z=c.zoom; e=.8/z; ins=ss(101.5*s-3,101.5*s+3,u)*(1-ss(194*s-3,194*s+3,u))*ss(170*s-3,170*s+3,v)*(1-ss(426*s-3,426*s+3,v)); op=ss(2.96,3.1,t)
+        dpt=np.clip(np.minimum(np.minimum(u-101*s,194*s-u),v-170*s)/40,0,1)                                   # reveal of the wall: darkest right behind the frame
+        w_=w_*(1-ins[...,None])+(room*(.35+.65*dpt[...,None])+hx('04090a')*.6)*ins[...,None]
+        top=1-ss(92*s,152*s,v); w_*=(1-.93*top)[...,None]
+        lx,ly=c.fwd(313*s,264*s,.20); warm=rad(lx,ly,520*z,1.35)*lit; w_=screen(w_,np.clip(lum(img)[...,None]*hx('ff9a4a')*1.65*warm[...,None],0,1)*.75*(1-ins[...,None]))
+        g=w_; th=hinge(t); mt=np.zeros((H,W),F4); LT=np.zeros((int(269*s),int(108*s)),F4); L_=[("من عدها",1.32),("وعرفت",1.77),("بنشـغة",2.19),("المكتـــول",2.65)]; red=0.
+        for i,(w,t0) in enumerate(L_):
+            t1=L_[i+1][1] if i+1<len(L_) else 2.94
+            if t0-.04<=t<t1-.02:
+                f=int((t-t0+.04)*FPS); j_=f//3; nM=len(MORPH); last=i==3; fn=MORPH[(i*3+j_)%nM] if (j_<3 if last else True) else SOLO
+                m=tx(w.replace('ـ','') if fn in('ArefRuqaa','Rakkas') else w,fn,int([330,290,300,395][i]*(.78 if fn in('ArefRuqaa','Rakkas') and i>1 else 1))); hh,ww=m.shape; x0,y0=(LT.shape[1]-ww)//2,int(.50*LT.shape[0]-hh/2); q0=max(0,-x0); m_=m[:,q0:q0+LT.shape[1]]; x0=max(0,x0); LT[y0:y0+hh,x0:x0+m_.shape[1]]=m_*ss(-.04,.05,t-t0)*(1-ss(2.85,2.90,t)); red=ss(2.65,2.8,t) if last else 0.
+        for L,hx_,sd,ww_ in ((lf,91*s,1,54*s),(rt,199*s,-1,54*s)):
+            hw_=LT.shape[1]//2; wq=cv2.resize(LT[:,:hw_] if sd>0 else LT[:,hw_:],(L.shape[1],L.shape[0]),interpolation=cv2.INTER_AREA)
+            q=leaf(np.dstack([L,wq]),hx_,161*s,430*s,ww_,th if sd>0 else min(np.pi*.985,th*1.03),sd,c,.17)
+            if q is not None:
+                al=blur(q[...,4],1.); wm=q[...,3]; rgb=duo(q[...,:3]/np.maximum(q[...,4:],1e-3),TEAL,.95,1.15,.0,.75)*.62; wl_=.72+.55*np.clip(lum(rgb)*3,0,1); mt=np.maximum(mt,wm*wl_)
+                rgb=screen(rgb,np.clip(lum(rgb)[...,None]*hx('ff9a4a')*2.*warm[...,None],0,1)*.35)
+                sd_=blur(np.roll(al,int(10*z),1),9*min(z,3))*(1-al); g=g*(1-.55*sd_)[...,None]; g=g*(1-al[...,None])+rgb*al[...,None]
+        k_=np.clip(mt,0,1)[...,None]; g=screen(g,blur(mt,15)[...,None]*lerp(hx('bff4ee')*.45,hx('ff3214')*1.3,red)); g=g*(1-k_)+lerp(hx('f3fffb'),hx('ffd9c8'),red)*k_
+    # ---- the word stays where it was said, hanging in the room; we travel up to it and through
+    if t>2.83:
+        Dw=1.62; zk=pz(Dw,p)/pz(Dw,push(2.88))*pz(1.,push(2.88)); a=float(ss(2.84,2.90,t)*(1-ss(3.84,4.02,t))); 
+        if a>0 and zk<14:
+            sc=.0; mm=tx('المكتـــول',SOLO,395*1080/1385*2); sw=1+.012*np.sin(t*5); px_=W/2+sx+(1-ss(2.9,3.42,t))*((wx-cx)*zk*W/1385); py_=H/2+sy+(1-ss(2.9,3.42,t))*((wy-cy)*zk*W/1385)
+            M=place(mm,px_,py_,zk/2*1.0,bank*.6+np.radians(.6*np.sin(t*4)),0); far_=ss(3.0,3.4,t); M=blur(M,14*ss(3.62,3.95,t)); g=screen(g,(blur(M,16)*1.0+blur(M,60)*.8*far_)[...,None]*hx('ff3214')*1.1*a); K_=np.clip(M*a,0,1)[...,None]; g=g*(1-K_)+hx('ffd9c8')*K_
+    # ---- lamp: nearest thing in the street, first to slide past the lens
+    zl=pz(.70,p) if p<.66 else 99; lo=float(1-ss(1.5,3.4,zl))
+    if zl<9:
+        lc=Cam(cx,cy,1385,zl*.985,bank,sx,sy,kz=.55,d0=.55,px=-26*(t-1.8)); z=zl
+        lp,_=shoot(pm(I('A_lamp')),lc,.55,border=cv2.BORDER_CONSTANT); a=lp[...,3:]; rgb=duo(lp[...,:3]/np.maximum(a,1e-3),TEAL,.95,1.2,0,.9)*.55; gx,gy=lc.fwd(313*s,264*s,.55); gl=rad(gx,gy,46*z,2.4,.8)*lit; rgb=rgb+gl[...,None]*hx('ffc27a')*1.5; g=over(g,blur(np.dstack([rgb*a,a[...,0]]),3+7*(z-1)))
+        if gx<W+600*z: g=screen(g,(rad(gx,gy,60*z,1.6)*.85)[...,None]*hx('ffb061')*lit*lo); g=screen(g,(rad(gx,gy,330*min(z,1.8),1.1)*.34)[...,None]*hx('ff8a3c')*lit*lo)
+    fog=blur(smoke(t,t0=3),12); g=screen(g,(fog*.10*(.4+Y/H)*(1-ss(3.7,4.0,t)))[...,None]*hx('8fc9c9')) 
     return g*ss(-.07,.06,t)
 def lampi(t):
     if t<.20: return 0.
@@ -74,24 +87,69 @@ def lampi(t):
     v=np.interp(q,[a for a,_ in fl],[b for _,b in fl]); return float(v*(1+.05*np.sin(t*31)*np.sin(t*11.3)))
 # ---------------------------------------------------------------- 2. the man above the city
 NIGHT=[(0,'010305'),(.18,'071a22'),(.45,'22525c'),(.75,'86bdbd'),(1,'f2fff8')]
-def S_B(t):
-    bg=I('B_bg')[...,:3]; mn=I('B_man'); d=I('B_bg_d'); q=t-3.75
-    c=Cam(768,1330,1420,1.03+.10*eo(0,3.3,q,2)+1.5*ei(6.62,7.02,t,3),np.radians(1.6-2.6*ss(0,3.2,q)+.5*wob(t,5,.4)),16*wob(t,6),14*wob(t,7),kz=.55,d0=.22,px=130*(q-1.6))
-    hit=np.exp(-max(0,t-4.49)*9)*(t>=4.49); c.tx+=hit*16*np.sin(t*95); c.ty+=hit*22*np.cos(t*77)
-    b,dd=shoot(bg,c,d); mn=mn.copy(); mn[...,3]=np.clip((mn[...,3]-.35)/.45,0,1); m,_=shoot(pm(mn),c,.24)
-    sky=1-ss(.02,.10,dd)
-    # artillery light on the horizon
-    fl=0
-    for a,p,dur in ((4.10,.35,14),(4.49,1.,8),(4.60,.7,10),(4.78,.45,12),(5.9,.3,12),(6.25,.4,11)): fl+=p*np.exp(-max(0,t-a)*dur)*(t>=a)
+@functools.lru_cache(1)
+def man():
+    """premultiplied: cloth detail, alpha, inflated normals"""
+    a=I('B2_man')[...,3]; L=lum(I('B2_man')[...,:3])*1.; d=cv2.distanceTransform((a>.5).astype('u1'),cv2.DIST_L2,5); R=70.; q=np.clip(d/R,0,1); h=blur(np.sqrt(1-(1-q)**2).astype(F4),5)*R*.55
+    f=blur(L,1.); f=(f-blur(f,26))*7; f=blur(f,1.2); nx=-cv2.Sobel(h,cv2.CV_32F,1,0,ksize=3)/8-cv2.Sobel(f,cv2.CV_32F,1,0,ksize=5)/20; ny=-cv2.Sobel(h,cv2.CV_32F,0,1,ksize=3)/8
+    det=np.clip(blur(L,.9)*2.2/.16,0,2.2); return np.dstack([det*a,nx*a,ny*a,a]).astype(F4)
+def zB(t): return 1.
+def S_B(t,zs=1.,txt=True):
+    bg=I('B2_bg')[...,:3]; d=I('B_bg_d'); q=t-3.75
+    c=Cam(768,1330,1420,(1.05+.09*eo(0,3.3,q,2)+1.5*ei(6.62,7.02,t,3))*zs,np.radians(1.6-2.6*ss(-.4,3.2,q)+.5*wob(t,5,.4)),16*wob(t,6),14*wob(t,7),kz=.55,d0=.22,px=105*(q-1.6))
+    rec=np.exp(-max(0,t-4.49)*7)*(t>=4.49); c.ty+=rec*26*np.cos((t-4.49)*34); c.rot+=np.radians(rec*.9*np.sin((t-4.49)*30))
+    b,dd=shoot(bg,c,d); fz=.205
+    # he is alive: weight shifts, chest fills, cloth stirs. the feet never move
+    u,v=c.inv(X,Y,fz); up=np.clip((1545-v)/700,0,1); br=np.sin(t*1.9); u2=u-(7*np.sin(t*.9+.6)+2.5*np.sin(t*2.1))*up**1.6-(u-768)*.010*br*np.exp(-((v-1090)/110)**2); v2=v+2.2*br*up
+    hem=np.exp(-((v-1190)/120)**2)*np.clip(np.abs(u-768)/80,0,1); u2=u2+hem*2.6*np.sin(v*.045-t*7.5)*np.sin(t*2.3+v*.01)
+    m=cv2.remap(man(),u2.astype(F4),v2.astype(F4),cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT); a=ss(.22,.96,np.clip(m[...,3],0,1)).astype(F4); A=a[...,None]; det,nx,ny=(m[...,i]/np.maximum(m[...,3],.02) for i in range(3))
+    sky=1-ss(.02,.10,dd); fl=0
+    for a_,p,dur in ((4.10,.35,14),(4.49,1.,8),(4.60,.7,10),(4.78,.45,12),(5.9,.3,12),(6.25,.4,11)): fl+=p*np.exp(-max(0,t-a_)*dur)*(t>=a_)
     hw=ss(5.05,5.45,t)*(1-.35*ss(5.6,6.6,t)); hx0,hy0=c.fwd(1050,1185,0.); ho=rad(hx0,hy0,620,1.5,1.7)
     g=duo(b,NIGHT,.93,1.05,.0,.95)*.82
+    # his shadow falls toward us down the roof, because the light is behind him
+    fx_,fy_=c.fwd(768,1540,fz); k=c.zoom*W/c.w; sy=np.clip((Y-fy_)/(560*k),0,1.4); sh=np.exp(-((X-fx_+ (Y-fy_)*.10*(1+hw))/((95+150*sy)*k))**2)*ss(fy_-40*k,fy_+30*k,Y)*np.exp(-sy*1.7); g=g*(1-(.50+.22*min(1,fl))*blur(sh.astype(F4),7))[...,None]
     g=screen(g,(ho*fl*.75)[...,None]*hx('ffd2a0')*sky[...,None]); g=screen(g,(ho*hw*.62)[...,None]*hx('ff3a10')); g=g*(1+.5*fl*ho[...,None])
     warm=lum(b)[...,None]*hx('ff7a3a')*1.3*hw*rad(hx0,hy0,900,1.4)[...,None]; g=screen(g,np.clip(warm,0,1)*.6)
-    fog=blur(smoke(t,t0=5),9)*np.exp(-((Y-hy0-60)/250)**2)*.30; g=screen(g,fog[...,None]*lerp(hx('6fb0b4'),hx('ff7a48'),.55*hw))
-    a=m[...,3:]; rgb=duo(m[...,:3]/np.maximum(a,1e-3),NIGHT,.95,1.,0,1)*.45; rim=np.clip(blur(1-a[...,0],4)*a[...,0],0,1)[...,None]*.5; rgb=rgb+rim*(hx('9fd0d0')*.25+hx('ffb27a')*(.9*fl+.55*hw)); g=over(g,np.dstack([rgb*a,a[...,0]]))
-    px,py=c.fwd(768,1040,.24)
-    g=words(g,t,[("وشتعـوف",4.05),("الرصـــاصة",4.49),("حـــروة",5.11),("بالتفـــگة",5.49)],px,py,SOLO,-88,glow='ff3a1e' if t>4.4 else '9fe0e0',g=1.1 if 5.05<t<5.5 else .85,end=6.75)
-    return g*ss(3.72,4.0,t)
+    fogm=blur(smoke(t,t0=5),9); fog=fogm*np.exp(-((Y-hy0-60)/250)**2)*.30; g=screen(g,fog[...,None]*lerp(hx('6fb0b4'),hx('ff7a48'),.55*hw))
+    # light on cloth: sky from above, the burning horizon wraps both flanks, the word lights his back
+    px,py=c.fwd(768,1040,.24); nl=np.sqrt(nx*nx+ny*ny+1); nx,ny,nn=nx/nl,ny/nl,1/nl; edge=np.clip(1-nn,0,1)*(.30+.70*ss(.12,.55,up)); on=wordlight(t)
+    rim=edge**1.9*np.clip(.35+nx*1.0+.15,0,1.5)*(.25+.75*det)*.8; riml=edge**1.9*np.clip(.35-nx,0,1.5)*(.25+.75*det)*.8
+    lit=det[...,None]*(hx('1c4048')*(.17+.22*np.clip(-ny,0,1))[...,None]); lit=lit+rim[...,None]*(hx('b8e0dc')*.34+hx('ffc890')*1.3*fl+hx('ff5a24')*1.0*hw)+riml[...,None]*(hx('a4d4d4')*.26+hx('ffc890')*.7*fl+hx('ff6a34')*.45*hw)
+    lx_,ly_=(px-X)/(250*k),(py+10-Y)/(250*k); r2=lx_*lx_+ly_*ly_; wl=(np.clip(nn*.75+nx*lx_*.5+ny*ly_*.5,0,1)/(1+3.2*r2)**1.5)*det; lit=lit+wl[...,None]*on[0]*on[1]*.50
+    wrap=np.clip(blur(1-a,3.2*k)*a*1.35-.08,0,1)[...,None]; lit=lit*(1-wrap*.2)+blur(g,7)*wrap*.22                                             # the bright sky eats into his outline
+    g=g*(1-A)+np.clip(lit,0,1.2)*A
+    low=fogm*np.exp(-((Y-fy_+10*k)/(110*k))**2)*.24; g=screen(g,low[...,None]*lerp(hx('6fb0b4'),hx('ff7a48'),.5*hw))                      # haze passes in front of his feet as well
+    ro=np.clip(lum(b)*2.6,0,1)*ss(fy_-150*k,fy_+60*k,Y)*rad(px,fy_+150*k,430*k,1.3); g=screen(g,ro[...,None]*on[0]*on[1]*.30)
+    if txt: g=typeB(g,t,px,py,hx0,hy0)
+    return g
+def wordlight(t):
+    if t<4.02: return hx('9fe0e0'),0.
+    if t<4.47: return hx('9fe0e0'),.34*float(ss(4.02,4.12,t))
+    if t<5.08: return hx('ff5a2a'),1.0+1.6*np.exp(-(t-4.49)*8)*(t>=4.49)
+    return hx('ff5316'),(1.35+.18*np.sin(t*27)*np.sin(t*9.7))*float(1-ss(6.55,6.8,t))*float(1-.45*ss(5.6,6.5,t))
+def spring(q,f=26,d=9): return 1-np.exp(-q*d)*np.cos(q*f) if q>0 else 0.
+def typeB(g,t,px,py,hx0,hy0):
+    if 4.03<=t<4.50:                                                     # cold, then blown apart by what is coming
+        q=t-4.05; m=tx("وشتعـوف",SOLO,-92); k=ss(4.40,4.49,t); M=place(m,px,py,.965+.05*eo(0,1.2,q,2),0,9*(1-ss(-.03,.13,q)))
+        if k>0: n=nz(X*2.6,Y*2.6,50); M=cv2.remap(M,(X+(n-.5)*150*k+90*k*k).astype(F4),(Y+(nz(X*2.6,Y*2.6,51)-.5)*90*k).astype(F4),1)*ss(k*.9,k*.9+.25,n+.12)
+        g=glowword(g,M,glow='9fe0e0',a=float(ss(4.03,4.12,t)*(1-k*.6)))
+    if 4.36<=t<4.49:                                                     # the round itself: out of the horizon, straight at us
+        k=ei(4.36,4.49,t,2.2); f=lambda e:(lerp(hx0,px,e),lerp(hy0-30,py,e)); L=np.zeros((H,W),F4); p1,p0=f(k),f(max(0,k-.30)); cv2.line(L,tuple(int(z*8) for z in p0),tuple(int(z*8) for z in p1),1.,int(2+5*k),cv2.LINE_AA,3); g=screen(g,(blur(L,1.2)*1.3)[...,None]*hx('fff2d8')+(blur(L,14)*5)[...,None]*hx('ff9a40'))
+    if 4.47<=t<5.13:
+        q=t-4.47; m=tx("الرصـــاصة",SOLO,-104); s=.30+.72*spring(q,24,13); M=np.zeros((H,W),F4); e=float(np.exp(-q*22))
+        for i in range(6): M+=place(m,lerp(hx0,px,min(1,s)) if q<.04 else px,py,s*(1-e*.55*i/5))*((1-i/7) if e>.03 else (i==0))/(1 if e<=.03 else 2.6)
+        M=np.clip(M,0,1); a=float(ss(4.47,4.50,t)*(1-ss(5.05,5.13,t))); g=glowword(g,M,glow='ff3a1e',g=.95+1.6*np.exp(-q*7),a=a)
+        r_=60+1500*q; ring=np.exp(-((np.sqrt((X-px)**2+(Y-py)**2)-r_)/(16+60*q))**2)*np.exp(-q*11); dx=(X-px)/np.maximum(np.hypot(X-px,Y-py),1); dy=(Y-py)/np.maximum(np.hypot(X-px,Y-py),1); 
+        if q<.35: g=cv2.remap(g,(X-dx*ring*46).astype(F4),(Y-dy*ring*46).astype(F4),1,borderMode=cv2.BORDER_REPLICATE)
+        g=sparks(g,t,4.485,px,py,90,3)
+    if 5.05<=t<6.85:                                                     # and what stays is the heat
+        second=t>=5.49; w,t0,end=("بالتفـــگة",5.49,6.80) if second else ("حـــروة",5.11,5.51); q=t-t0; m=tx(w,SOLO,-108); k=lerp(1.,.30,ss(5.75,6.6,t)) if second else ss(5.05,5.22,t); a=float(ss(t0-.05,t0+.06,t)*(1-ss(end-.10,end,t)))
+        M=place(m,px,py,.97+.05*eo(0,1.4,q,2),0,5*(1-ss(-.04,.08,q))); g=burn(g,M,t,float(k),a)
+        g=embers(g,t,5.12,(px-190,py-40,px+190,py+20),60,8,rate=1.3,up=260,life=1.0)
+        if second:                                                       # barrel smoke
+            sm_=vframe(clip('1967',size=(540,960),t0=3,dur=5,crop='607:1080:300:0'),(t-5.4)*26); g=screen(g,(np.clip(sm_*1.3-.05,0,1)*np.exp(-((X-px)/230)**2)*np.exp(-((Y-py+230)/230)**2)*.30*ss(5.6,6.1,t)*(1-ss(6.6,6.85,t)))[...,None]*hx('ffb48a'))
+    return g
 # ---------------------------------------------------------------- 3/4. planks, then inside
 ICE=[(0,'020506'),(.25,'0d2023'),(.55,'3d6567'),(.82,'a3c9c4'),(1,'f4fffa')]
 @functools.lru_cache(8)
@@ -175,18 +233,19 @@ def S_E(t):
     return g*ss(13.55,13.95,t)
 # ---------------------------------------------------------------- 6. the eyelid
 def S_F(t):
-    im=I('6436eeda')[...,:3]; d=D_('6436eeda'); s=1664/390.; q=t-16.4
+    im=I('F2')[...,:3]; d=D_('6436eeda'); s=1664/390.; q=t-16.4
     c=Cam(lerp(960,815,ss(0,2.4,q)),lerp(960,1300,ss(.1,2.2,q)),lerp(900,960,ss(0,2.8,q)),1.,np.radians(-6+4*ss(0,2.9,q)+.25*wob(t,21,.35)),8*wob(t,22),8*wob(t,23),kz=.35,d0=.55,px=-120*(q-1.3))
     g,dd=shoot(im,c,d); l=lum(g)[...,None]; l=np.clip((l-.10)/.84,0,1)**2.15*.88; g=l*np.array([.98,1.0,.97],F4); g=dof(g,dd,.62,1.3)
     # real rain on glass between us and her
-    r=vframe(clip('2846',size=(540,960),t0=3,dur=4,crop='606:1080:1180:0'),q*FPS); rr=r-blur(r,14); g=np.clip(g+ (rr*.75)[...,None],0,1)
-    L_=[("خـــاف",16.51),("بجفـــن",16.85),("گبـــري",17.19),("دمـــوع",17.53),("ما تلگـــه",17.95)]
-    ex_,ey_=c.fwd(640,840,.55); tx_,ty_=c.fwd(530*s*.985,1.0,.5)
-    for i,(w,t0) in enumerate(L_):
-        t1=L_[i+1][1] if i+1<5 else 19.12
-        if t0-.03<=t<t1:
-            u,v,rt=[(1010,640,.30),(1000,775,.42),(1000,775,.42),(790,1700,0),(790,1700,0)][i]; x,y=c.fwd(u,v,.55); p=t-t0; a=wordamp(t,t0,t1,.08,.06); m=tx(w,SOLO,-(104 if i<4 else 112)); M=place(m,x,y,.96+.05*eo(0,1.2,p,2),rt+c.rot,9*(1-ss(-.03,.12,p)))[...,None]*a
-            inv=np.where(l>.5,0.06,1.); inv=blur(inv[...,0],10)[...,None]; g=g*(1-M)+M*np.array([.97,.99,1.],F4); g=screen(g,blur(M[...,0],22)[...,None]*hx('ff4020')*.75)*(1)
+    r=vframe(clip('2846',size=(540,960),t0=3,dur=4,crop='606:1080:1180:0'),q*FPS); rr=r-blur(r,14)
+    ws,(S_,x0,y0)=water_pl(); u,v,_=grid(c,d,2); Ht=np.zeros((H,W),F4); mu,mv=((u-x0)*S_).astype(F4),((v-y0)*S_).astype(F4)
+    for i,(w,t0,_,_,_) in enumerate(WATER):
+        if t<t0-.10: continue
+        dr=float(ss(18.32+.05*i,18.98+.03*i,t)); p=float(ss(t0-.12,t0+.20,t))*(1-.98*dr); hh=pour(ws[i],p,i)*(1-dr**4)          # and then they are not there to be found: beads again, smaller, gone
+        if dr>0: hh=cv2.warpAffine(hh.astype(F4),np.array([[1,0,0],[0,1,26*dr*dr]],F4),(hh.shape[1],hh.shape[0]))
+        Ht=np.maximum(Ht,cv2.remap(hh,mu,mv,1,borderValue=0))
+    g=np.clip(g+(rr*.75*(1-.92*np.clip(blur(Ht,26)*3,0,1)))[...,None],0,1)            # rain on the glass keeps clear of the verse
+    if Ht.max()>.02: g=g*(1-.30*np.clip(blur(Ht,30)*2.4,0,1))[...,None]; g=wet(g,Ht,1.,.10)
     return g
 # ---------------------------------------------------------------- 7. gate, fog, the one who comes from far
 MOSS=[(0,'020504'),(.25,'0c2224'),(.55,'3f7478'),(.8,'a4d2cd'),(1,'f2fffb')]
@@ -220,15 +279,23 @@ def S_P(t):
     return lerp(np.ones_like(g)*hx('cfe6e2')*.92,g,ss(19.95,20.32,t))
 # ---------------------------------------------------------------- 8. the place, and the heat
 def heat(t): return ss(23.25,23.62,t)
+@functools.lru_cache(1)
+def K_dep():
+    """the stone's depth is carried past its own outline, so its edge never steps when the camera slides"""
+    d=np.minimum(I('K_bg_d'),.62); k=cv2.getStructuringElement(2,(41,41)); st=(d>.30).astype(F4); st[:, :500]=0; st[:,1150:]=0; m=cv2.dilate(np.where(st>0,d,0),k); w=blur(cv2.dilate(st,k),7); return (d*(1-w)+np.maximum(m,d)*w).astype(F4)
 def S_K(t):
-    im=I('K_bg')[...,:3].copy(); d=I('K_bg_d').copy(); s=1664/390.; q=t-22.05
-    c=Cam(815,1225,1330,1.03+.14*ss(0,1.8,q),np.radians(-1.6+1.8*ss(0,1.8,q)+.25*wob(t,33,.35)),9*wob(t,34),9*wob(t,35),kz=.6,d0=.3,px=130*(q-.9))
-    d=np.minimum(d,.62); b,dd=shoot(im,c,d); g=duo(b,MOSS,.92,1.25,.02,1.0)*lerp(.62,.42,heat(t))
-    fx,fy=c.fwd(760,1810,.5); h=heat(t); fl=1+.08*np.sin(t*23)*np.sin(t*7.1); wl=lum(b)[...,None]*hx('ff8436')*2.0; g=screen(g,np.clip(wl*(rad(fx,fy,620,1.35)*h*fl)[...,None],0,1)); g=screen(g,(rad(fx,fy,420,1.1)*.45*h*fl)[...,None]*hx('ff6a20'))
-    fog=blur(smoke(t,t0=6,sp=.5),12); g=screen(g,(fog*.26*ss(.4,.85,Y/H))[...,None]*lerp(hx('8fc4c4'),hx('ff9a60'),.6*h)); g=dof(g,dd,.32,2.2)
+    im=I('K_bg')[...,:3]; d=K_dep(); q=t-22.05; mv=eio(-.35,1.75,q,1.7)
+    c=Cam(lerp(800,742,mv),lerp(1085,985,mv),lerp(1190,745,mv),1.,np.radians(-1.7+2.1*ss(0,1.8,q)+.25*wob(t,33,.35)),9*wob(t,34),9*wob(t,35),kz=.5,d0=.41,px=150*(q-1.0))
+    x_,y_=X,Y; u,v,dd=grid(c,d,2); b=np.maximum(cv2.remap(im,u,v,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101),0); h=heat(t); fl=1+.08*np.sin(t*23)*np.sin(t*7.1)
+    g=duo(b,MOSS,.90,1.35,.02,1.03)*lerp(.60,.34,h); fog=blur(smoke(t,t0=6,sp=.5),12); g=dof(g,dd,.41,2.4)
+    sw=np.exp(-((u-lerp(480,900,ss(22.1,23.5,t)))/150)**2); g=g*(1+.30*sw*(1-h))[...,None]                     # moonlight slides over the face and finds the cuts
+    g=carve(g,u,v,t,h*fl,sweep=ss(22.2,23.5,t))
+    fx,fy=c.fwd(720,1560,.42); wl=lum(b)[...,None]*hx('ff8436')*1.7; g=screen(g,np.clip(wl*(rad(fx,fy,560,1.35)*h*fl*.75)[...,None],0,1))
+    g=screen(g,(fog*.22*ss(.5,.95,Y/H))[...,None]*lerp(hx('8fc4c4'),hx('ff9a60'),.6*h))
     fp,_=shoot(pm(I('K_fp')),c,.95); a=fp[...,3:]; rgb=duo(fp[...,:3]/np.maximum(a,1e-3),MOSS,.95,1.2)*.35; g=over(g,blur(np.dstack([rgb*a,a[...,0]]),16))
-    x,y=c.fwd(740,960,.33)
-    return words(g,t,[("تدليـــك",22.26),("بمكانـي",22.80),("حـــرورة",23.30)],x,y,SOLO,-92,glow='ff5a2a' if t<23.25 else 'ff3a0a',g=.9 if t<23.25 else 1.5,end=23.76)
+    for i,(_,t0,vv) in enumerate(CARVE): g=chips(g,t,c,t0,vv,40+i)
+    if h>0: x0,y0=c.fwd(590,1130,.42); x1,y1=c.fwd(820,1210,.42); g=embers(g,t,23.32,(x0,y0-260,x1,y1),34,5,rate=.4,up=240,life=.9)
+    return g
 def S_H(t):
     """the last word, alone with one flame. then the breath takes it."""
     q=t-23.76; g=np.zeros((H,W,3),F4); out=25.72; lv=(1-ss(out,out+.10,t))
@@ -261,8 +328,8 @@ def glitch(img,k,t):
     for _ in range(int(9*k)): y=r.integers(0,H-80); h=r.integers(10,90); o[y:y+h]=np.roll(o[y:y+h],int(r.normal(0,110*k)),1)
     return o
 def fast(t):
-    for a,b in ((3.02,3.78),(6.70,6.97),(9.99,10.6),(12.2,12.8),(19.4,20.1)):
-        if a<=t<b: return 3
+    for a,b,n in ((2.96,3.16,6),(3.16,3.70,12),(3.70,3.95,5),(6.70,6.97,8),(9.99,10.6,8),(12.2,12.8,6),(19.4,20.1,5)):
+        if a<=t<b: return n
     return 1
 def frame(t):
     n=fast(t); g=0
@@ -271,10 +338,8 @@ def frame(t):
     dk=t>23.76; g=finish(g,t,vig=.5,jit=jit,grain=.020 if dk else .027,edge=0 if dk else 1.); return g
 def core(t):
     jit=0
-    if t<3.72: g=S_A(t)
-    elif t<4.0: 
-        a=S_A(t); b=S_B(t); k=ss(3.72,3.98,t); s=1664/390.; g=screen(a*(1-k),b)
-    elif t<6.96: g=S_B(t)
+    if t<4.04: g=S_A(t)
+    elif t<6.96: g=S_B(t,zN(t) if t<4.4 else 1.)
     elif t<9.97: g=S_C(t)
     elif t<13.55: g=S_D(t)
     elif t<16.42: g=S_E(t)
