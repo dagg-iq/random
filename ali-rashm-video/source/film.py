@@ -28,7 +28,7 @@ def push(t):
     """distance travelled toward the house. one curve from the first frame to the rooftop: creep, a breath back, then through"""
     return .068*ss(0,3.0,t)+.0*t-.020*np.exp(-((t-2.78)/.16)**2)+1.50*sm5((t-2.62)/1.74)
 def pz(D,p): return D/max(D-p,.02)
-DN=2.75; PE=.068+1.50
+DN=12.; PE=.068+1.50
 def zN(t): return pz(DN,push(t))/pz(DN,PE)
 def hinge(t):
     """latch gives, leaves are thrown open, strike the wall and come back a little"""
@@ -37,7 +37,7 @@ def hinge(t):
     q=t-3.22; return np.pi*.97-.30*abs(np.sin(q*15))*np.exp(-q*7)
 def S_A(t):
     wall,lf,rt=A_pl(); s=1664/390.; wd=I('A_dep'); p=push(t); zw=pz(1.,p) if p<.97 else 99; go=ss(2.9,3.6,t)
-    bank=np.radians(-2.2+2.6*ss(0,3.4,t)+1.5*np.sin(np.pi*np.clip((t-2.9)/1.3,0,1))+.5*wob(t,1,.4)); hit=np.exp(-max(0,t-3.22)*13)*(t>=3.22); sx,sy=12*wob(t,2)*(1+go),14*wob(t,3)*(1+go)+hit*9*np.sin((t-3.22)*55)
+    bank=np.radians(-2.2+2.6*ss(0,3.4,t)+1.5*np.sin(np.pi*np.clip((t-2.9)/1.3,0,1))+.5*wob(t,1,.4)); hit=np.exp(-max(0,t-3.22)*13)*(t>=3.22); sx,sy=12*wob(t,2)*(1+go),14*wob(t,3)*(1+go)+hit*4*np.sin((t-3.22)*55)
     wx,wy=145.5*s,296*s; k=ss(2.2,3.42,t); cx=lerp(842,wx,k); cy=lerp(1262,wy,k); g=np.zeros((H,W,3),F4)
     # ---- what is beyond: the dark room, dust in it, and the night growing at the far end
     zn=zN(t); far=ss(3.05,3.75,t)
@@ -57,8 +57,8 @@ def S_A(t):
         for i,(w,t0) in enumerate(L_):
             t1=L_[i+1][1] if i+1<len(L_) else 2.94
             if t0-.04<=t<t1-.02:
-                f=int((t-t0+.04)*FPS); j_=f//3; nM=len(MORPH); last=i==3; fn=MORPH[(i*3+j_)%nM] if (j_<3 if last else True) else SOLO
-                m=tx(w.replace('ـ','') if fn in('ArefRuqaa','Rakkas') else w,fn,int([330,290,300,395][i]*(.78 if fn in('ArefRuqaa','Rakkas') and i>1 else 1))); hh,ww=m.shape; x0,y0=(LT.shape[1]-ww)//2,int(.50*LT.shape[0]-hh/2); q0=max(0,-x0); m_=m[:,q0:q0+LT.shape[1]]; x0=max(0,x0); LT[y0:y0+hh,x0:x0+m_.shape[1]]=m_*ss(-.04,.05,t-t0)*(1-ss(2.85,2.90,t)); red=ss(2.65,2.8,t) if last else 0.
+                f=int((t-t0+.04)*FPS); j_=f//3; nM=len(MORPH); last=i==3; fn=MORPH[(i*3+j_)%nM] if (j_<2 if last else True) else SOLO
+                m=tx(w.replace('ـ','') if fn in('ArefRuqaa','Rakkas') else w,fn,int([330,290,300,395][i]*(.78 if fn in('ArefRuqaa','Rakkas') and i>1 else 1))); hh,ww=m.shape; x0,y0=(LT.shape[1]-ww)//2,int(.50*LT.shape[0]-hh/2); q0=max(0,-x0); m_=m[:,q0:q0+LT.shape[1]]; x0=max(0,x0); LT[y0:y0+hh,x0:x0+m_.shape[1]]=m_*ss(-.04,.05,t-t0)*(1-ss(2.86,2.93,t)); red=ss(2.65,2.8,t) if last else 0.
         for L,hx_,sd,ww_ in ((lf,91*s,1,54*s),(rt,199*s,-1,54*s)):
             hw_=LT.shape[1]//2; wq=cv2.resize(LT[:,:hw_] if sd>0 else LT[:,hw_:],(L.shape[1],L.shape[0]),interpolation=cv2.INTER_AREA)
             q=leaf(np.dstack([L,wq]),hx_,161*s,430*s,ww_,th if sd>0 else min(np.pi*.985,th*1.03),sd,c,.17)
@@ -68,11 +68,14 @@ def S_A(t):
                 sd_=blur(np.roll(al,int(10*z),1),9*min(z,3))*(1-al); g=g*(1-.55*sd_)[...,None]; g=g*(1-al[...,None])+rgb*al[...,None]
         k_=np.clip(mt,0,1)[...,None]; g=screen(g,blur(mt,15)[...,None]*lerp(hx('bff4ee')*.45,hx('ff3214')*1.3,red)); g=g*(1-k_)+lerp(hx('f3fffb'),hx('ffd9c8'),red)*k_
     # ---- the word stays where it was said, hanging in the room; we travel up to it and through
-    if t>2.83:
-        Dw=1.62; zk=pz(Dw,p)/pz(Dw,push(2.88))*pz(1.,push(2.88)); a=float(ss(2.84,2.90,t)*(1-ss(3.84,4.02,t))); 
+    if t>2.80:                                                            # it hangs on nothing, so nothing shakes it: one steady line to the lens
+        Dw=1.62; T0=2.84; a=float(ss(2.82,2.89,t)*(1-ss(3.84,4.02,t))); zk=pz(Dw,p)/pz(Dw,push(T0))*pz(1.,push(T0))
         if a>0 and zk<14:
-            sc=.0; mm=tx('المكتـــول',SOLO,395*1080/1385*2); sw=1+.012*np.sin(t*5); px_=W/2+sx+(1-ss(2.9,3.42,t))*((wx-cx)*zk*W/1385); py_=H/2+sy+(1-ss(2.9,3.42,t))*((wy-cy)*zk*W/1385)
-            M=place(mm,px_,py_,zk/2*1.0,bank*.6+np.radians(.6*np.sin(t*4)),0); far_=ss(3.0,3.4,t); M=blur(M,14*ss(3.62,3.95,t)); g=screen(g,(blur(M,16)*1.0+blur(M,60)*.8*far_)[...,None]*hx('ff3214')*1.1*a); K_=np.clip(M*a,0,1)[...,None]; g=g*(1-K_)+hx('ffd9c8')*K_
+            mm=tx('المكتـــول',SOLO,395*1080/1385*2); wc=Cam(cx,cy,1385,zw if zw<90 else 1.,bank,12*wob(t,2)*(1+go),14*wob(t,3)*(1+go),kz=.50,d0=.13,px=-26*(t-1.8)); e=1-sm5((t-T0)/.62)
+            if e>0: ax,ay=wc.fwd(145*s,295.5*s,.17)
+            else: ax,ay=W/2,H/2
+            px_=lerp(W/2,ax,e); py_=lerp(H/2,ay,e)
+            M=place(mm,px_,py_,zk/2,-.0044*(1-sm5((t-T0)/.55)),0); far_=ss(3.0,3.4,t); M=blur(M,14*ss(3.62,3.95,t)); g=screen(g,(blur(M,16)*1.0+blur(M,60)*.8*far_)[...,None]*hx('ff3214')*1.1*a); K_=np.clip(M*a,0,1)[...,None]; g=g*(1-K_)+hx('ffd9c8')*K_
     # ---- lamp: nearest thing in the street, first to slide past the lens
     zl=pz(.70,p) if p<.66 else 99; lo=float(1-ss(1.5,3.4,zl))
     if zl<9:
@@ -95,10 +98,10 @@ def man():
     det=np.clip(blur(L,.9)*2.2/.16,0,2.2); return np.dstack([det*a,nx*a,ny*a,a]).astype(F4)
 def zB(t): return 1.
 def S_B(t,zs=1.,txt=True):
-    bg=I('B2_bg')[...,:3]; d=I('B_bg_d'); q=t-3.75
+    bg=I('B3_bg')[...,:3]; d=I('B3_bg_d'); q=t-3.75
     c=Cam(768,1330,1420,(1.05+.09*eo(0,3.3,q,2)+1.5*ei(6.62,7.02,t,3))*zs,np.radians(1.6-2.6*ss(-.4,3.2,q)+.5*wob(t,5,.4)),16*wob(t,6),14*wob(t,7),kz=.55,d0=.22,px=105*(q-1.6))
     rec=np.exp(-max(0,t-4.49)*7)*(t>=4.49); c.ty+=rec*26*np.cos((t-4.49)*34); c.rot+=np.radians(rec*.9*np.sin((t-4.49)*30))
-    b,dd=shoot(bg,c,d); fz=.205
+    cb=Cam(c.cx+170,c.cy,c.w,c.zoom,c.rot,c.tx,c.ty,c.kz,c.d0,c.px); b,dd=shoot(bg,cb,d); fz=.205
     # he is alive: weight shifts, chest fills, cloth stirs. the feet never move
     u,v=c.inv(X,Y,fz); up=np.clip((1545-v)/700,0,1); br=np.sin(t*1.9); u2=u-(7*np.sin(t*.9+.6)+2.5*np.sin(t*2.1))*up**1.6-(u-768)*.010*br*np.exp(-((v-1090)/110)**2); v2=v+2.2*br*up
     hem=np.exp(-((v-1190)/120)**2)*np.clip(np.abs(u-768)/80,0,1); u2=u2+hem*2.6*np.sin(v*.045-t*7.5)*np.sin(t*2.3+v*.01)
