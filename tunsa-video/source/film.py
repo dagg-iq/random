@@ -89,7 +89,7 @@ def bframe(k,h=.185):
     v=D['perch_v']; a,b=v[0].min(0),v[0].max(0); s_=h/(b[2]-a[2]); u=(v[k]-[(a[0]+b[0])/2,(a[1]+b[1])/2,a[2]])*s_; return np.stack([u[:,1],u[:,2]],-1)
 def birdfall(t,t0,x=.43,z=1.418,h=.185):
     if t<t0:   # alive: small quick head moves from the clip's idle frames
-        q=(t*.62)%1; k=6*ss(q,.0,.12)*(1-ss(q,.42,.56))+3*ss(q,.7,.78)*(1-ss(q,.9,1)); i=int(k); f=k-i; P=bframe(i)*(1-f)+bframe(i+1)*f
+        k=(1.9*ss((t+.4)%2.9,.0,.16)*(1-ss((t+.4)%2.9,1.0,1.2))+1.1*ss((t+.4)%2.9,1.9,2.02)*(1-ss((t+.4)%2.9,2.5,2.66)))*(1-ss(t,t0-.4,t0-.06)); i=int(k); f=k-i; P=bframe(i)*(1-f)+bframe(i+1)*f
         return cov(P+[x,z],D['perch_t'])
     q=t-t0; m=s5(q,0,.30); c0=np.array([0.,h*.42]); P0=bframe(0); up=bframe(44); dn=bframe(24); fl=.5+.5*np.sin(q*17); P=P0*(1-m)+(up*(1-.35*fl*m)+dn*.35*fl*m)*m
     P=P-(P.mean(0)-P0.mean(0))*m; an=-.12*ss(q,0,.18)+1.15*max(0,q-.16)+.5*max(0,q-.16)**2; c,s=np.cos(an),np.sin(an); P=(P-c0)@np.array([[c,s],[-s,c]])+c0; g=max(0,q-.14)
@@ -117,7 +117,7 @@ def curtain(t,g):
     """sheer curtain: folds accumulate density. g = how far it is blown into the light"""
     if g<=.001: return None
     h,w=CH_//4,CW//4; u=np.linspace(0,1,900)[None]; z=(Z1-(np.arange(h)+.5)*4/PPM)[:,None]; dn=np.clip((2.13-z)/1.95,0,1.02); live=(z<2.13)&(z>.24+.10*np.sin(u*9+t*1.7)*g)
-    wd=.20+.62*g*dn**1.25*(1+.16*np.sin(t*1.9-dn*3.0)); x=XL-.07+wd*(u+.055*np.sin(2*np.pi*6.3*u+1.1*np.sin(dn*2.6-t*1.5)+t*.7)+.03*np.sin(2*np.pi*10.7*u-dn*4+t*1.1))+.045*g*np.sin(dn*4.2-t*2.6)*dn
+    wd=.20+.62*g*dn**1.25*(1+.16*np.sin(t*1.9-dn*3.0)); x=XL-.07-.30*(1-s5(g,0,.34))+wd*(u+.055*np.sin(2*np.pi*6.3*u+1.1*np.sin(dn*2.6-t*1.5)+t*.7)+.03*np.sin(2*np.pi*10.7*u-dn*4+t*1.1))+.045*g*np.sin(dn*4.2-t*2.6)*dn
     ix=((x-X0)*PPM/4).astype(int); ok=live&(ix>=0)&(ix<w); r=np.broadcast_to(np.arange(h)[:,None],ix.shape); H=np.bincount((r[ok]*w+ix[ok]),minlength=h*w).reshape(h,w).astype(np.float32); dens=H*.62*PPM/4/900
     dens=cv2.GaussianBlur(dens,(0,0),1.3); return cv2.resize(np.exp(-.42*dens),(CW,CH_),interpolation=cv2.INTER_CUBIC)
 _c={}

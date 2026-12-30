@@ -6,7 +6,9 @@ class Final(Room):
     def __init__(s,d='LF'):
         s.S,s.A,s.G=[rd(f'{d}/{k}1.exr') for k in'SAG']; E0=[rd(f'{d}/{k}0.exr') for k in'SAG']
         x0,x1,y0,y1=int(.442*W0),int(.553*W0),int((1-.338)*H0),int((1-.232)*H0); m=np.zeros((H0,W0),np.float32); m[y0:y1,x0:x1]=1; m=cv2.GaussianBlur(m,(0,0),3)[...,None]; s.E=[a*(1-m)+b*m for a,b in zip((s.S,s.A,s.G),E0)]
-        s.E[2]=np.minimum(s.E[2],s.E[1]*.55)   # the bounce card must not be seen through empty glass
+        # the bounce card must not be seen through clear glass
+        for ys,xs in ((slice(1540,1889),slice(620,1000)),(slice(1889,1907),slice(833,893)),(slice(1889,1905),slice(685,747))):
+            for g_,a_ in ((s.E[2],s.E[1]),(s.G,s.A)): g_[ys,xs]=np.minimum(g_[ys,xs],a_[ys,xs]*.85)
         P=np.load(f'{d}/pos.npy'); q=sil.proj(P); s.mx=((q[...,0]-X0)*PPM-.5).astype(np.float32); s.my=((Z1-q[...,1])*PPM-.5).astype(np.float32); wl=(np.abs(P[...,1])<.022)&(P[...,2]>.09); s.w=cv2.GaussianBlur(wl.astype(np.float32),(3,3),0)
         # split wall / objects at their shared edges so the light of one never bleeds onto the other
         ob=(~wl).astype(np.uint8); K=np.ones((3,3),np.uint8); oi=cv2.erode(ob,K).astype(np.float32); wi=cv2.erode(1-ob,K,iterations=2).astype(np.float32)

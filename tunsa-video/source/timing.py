@@ -2,7 +2,7 @@ import json
 # voice cuts: (file, file offset, source start, source end, film start)
 VO=[('voc_4',4,9.00,12.00,.41),('voc_4',4,13.12,15.60,4.17),('voc_4',4,16.28,19.50,7.18),('voc_4',4,19.98,21.95,10.81),('voc_4',4,21.98,24.05,12.98),('voc_50',50,55.00,61.05,15.91),('voc_105',105,112.76,117.45,22.96),('voc_150',150,155.44,161.60,29.24)]
 S=lambda k,s: round(VO[k][4]+s-VO[k][2],3)
-ev=dict(bird=4.72,church=7.35,love=11.0,rose=13.15,snow1=17.6,person=19.40,dusk=22.7,dark=27.7,swap=28.2,crack=29.25,open=32.02,fly=32.75,end0=33.5,end1=38.0)
+ev=dict(bird=4.72,church=7.35,love=11.0,rose=13.15,snow1=17.6,person=19.40,dusk=22.7,dark=27.7,swap=28.2,crack=29.25,open=32.02,fly=32.75,end0=32.7,end1=38.5)
 def L(t,w,cx,cz,wid,hgt,out,od=1.4): return dict(t=t,w=w,cx=cx,cz=cz,wid=wid,mx=hgt,out=out,od=od)
 lines=[
  L('تُنسى',[S(0,9.08)],.17,1.885,.74,.37,2.9),L('كأنّك لم تكن',[S(0,9.86),S(0,10.27),S(0,10.52)],-.06,1.585,.70,.19,3.0),
