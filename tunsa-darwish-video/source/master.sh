@@ -1,0 +1,2 @@
+g=$(ffmpeg -hide_banner -i aud/premix.wav -af ebur128 -f null - 2>&1 | grep 'I:' | tail -1 | awk '{print $2}')
+G=$(python3 -c "print(round(-14.3-($g),2))"); ffmpeg -y -loglevel error -i aud/premix.wav -af "volume=${G}dB,aresample=192000,alimiter=limit=0.82:attack=4:release=120:level=false,aresample=48000" -ar 48000 -c:a pcm_s24le aud/final.wav; ffmpeg -hide_banner -i aud/final.wav -af ebur128=peak=true -f null - 2>&1 | tail -12 | grep -E 'I:|LRA:|Peak:'; echo gain $G
