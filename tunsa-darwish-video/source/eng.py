@@ -27,14 +27,14 @@ def setu(p,**k):
 def buf(a): return ctx.buffer(np.ascontiguousarray(a).tobytes())
 # ------------------------------------------------------------------ church
 VS_CH='uniform mat4 VP; in vec3 p; in vec3 n; in vec2 u; out vec3 N; out vec2 U; out vec3 W; void main(){N=n;U=u;W=p;gl_Position=VP*vec4(p,1);}'
-FS_CH='''uniform sampler2D T; uniform int win; uniform float gold,low; uniform vec4 winOn2; in vec3 N; in vec2 U; in vec3 W; out vec4 o;
+FS_CH='''uniform sampler2D T; uniform int win; uniform float gold,low,veil; uniform vec4 winOn2; in vec3 N; in vec2 U; in vec3 W; out vec4 o;
 void main(){ vec4 c=texture(T,U); if(c.a<.4)discard; float l=dot(c.rgb,vec3(.3,.55,.15)); vec3 V=normalize(E-W); vec3 n=normalize(N); if(dot(n,V)<0.)n=-n; vec3 r;
  if(win==1){ float g=smoothstep(.006,.035,l); vec3 sm=textureLod(T,U,5.).rgb; float sl=dot(sm,vec3(.3,.55,.15)); vec3 k=mix(vec3(.55+.9*sl+.35*l),sm*3.4+.1,.06+.5*gold); bool back=W.x>4.; float e=back?uBack:uSun*.55*winOn2.x+.05; if(!back&&W.y<0.)e*=.28; if(back) e*=W.z>-7.?.30:low; r=g*k*cBack*e*2.6; }
  else { vec3 a=mix(vec3(l),c.rgb,.42); a=pow(a*3.1,vec3(1.12));
   vec3 b=vec3(11.,0.,-10.5)-W; float bd=length(b); float bk=max(dot(n,b/bd)*.6+.25,0.)/(1.+bd*bd*.035);
   r=a*(cAmb*uAmb*(.55+.45*n.z*.5+.25)+cSun*uSun*sunlit(W,.10)*max(dot(n,-SUN),0.)*5.+cKey*uKey*keylit(W)*max(dot(n,normalize(vec3(-.17,.07,1.))),0.)*3.+cBack*uBack*bk*1.5
    + cKey*uKey*.10/(1.+pow(length(W-vec3(HX_,0,-14.6)),2.)*.35)); }
- o=vec4(fogc(r,W),length(W-E)); }'''.replace('HX_',str(HX))
+ r*=1.-veil*smoothstep(HX_+.2,HX_+.9,W.x); o=vec4(fogc(r,W),length(W-E)); }'''.replace('HX_',str(HX))
 # ------------------------------------------------------------------ snow
 VS_SN='uniform mat4 VP; in vec3 p; in vec3 n; out vec3 N; out vec3 W; void main(){N=n;W=p;gl_Position=VP*vec4(p,1);}'
 FS_SN='''uniform vec4 hole; uniform float dim; uniform float steps; in vec3 N; in vec3 W; out vec4 o;
@@ -68,7 +68,7 @@ class Church:
     def ground(s,x,y):
         a=(x-s.hx[0])/(s.hx[1]-s.hx[0])*(s.H.shape[0]-1); b=(y-s.hy[0])/(s.hy[1]-s.hy[0])*(s.H.shape[1]-1); return FL+s.H[int(np.clip(a,0,s.H.shape[0]-1)),int(np.clip(b,0,s.H.shape[1]-1))]
     def draw(s,VP,U,ex):
-        s.p['VP'].write(VP); setu(s.p,**U); setu(s.p,gold=ex.get('gold',0.),low=ex.get('low',1.),winOn2=(1.,)*4)
+        s.p['VP'].write(VP); setu(s.p,**U); setu(s.p,gold=ex.get('gold',0.),low=ex.get('low',1.),veil=ex.get('veil',0.),winOn2=(1.,)*4)
         cx=U['E'][0]-.05
         for (v,t,w),mx in zip(s.L,s.mx):
             k=int(np.searchsorted(mx,cx))

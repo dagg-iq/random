@@ -37,11 +37,16 @@ void main(){ float a=texture(T,U).r; float bl=textureLod(T,U,5.5).r; vec2 q=vec2
  float w=(1.-U.x)*.55+nz*.45; float k=smoothstep(w-.10,w+.02,inn*1.14-.02); float front=exp(-abs(inn*1.14-.06-w)*14.)*step(inn,.999);
  float z=smoothstep(ou*1.2-.2,ou*1.2+.0,nz); a=mix(bl,a,smoothstep(.0,.65,inn)); a*=k*z; if(a<.004)discard; if(dw>.5){ if(a<.5)discard; o=vec4(0.,0.,0.,length(W-E)); return; }
  vec3 r=col*I*shade*(1.+front*2.6+(1.-U.y)*.12)+col*(1.-shade)*.0; vec3 f=fogc(r,W); o=vec4(mix(r,f,fog),a);} '''
+def waw(a,fs,p,mx=.5):
+    """the font leaves a wide hole after a leading waw: slide the waw in until it sits with its own word"""
+    n,l,st,_=cv2.connectedComponentsWithStats((a>40).astype('u1')); big=[i for i in range(1,n) if st[i,4]>fs*fs*.012]; i=max(big,key=lambda j:st[j,0]+st[j,2]); m=cv2.dilate((l==i).astype('u1'),np.ones((5,5)))>0; w=np.where(m,a,0); r=np.where(m,0,a); d=cv2.distanceTransform((r<=40).astype('u1'),cv2.DIST_L2,5); ys,xs=np.nonzero(w>40); k=0
+    while xs.min()-k-1>0 and d[ys,xs-k-1].min()>fs*.075 and k<fs*mx: k+=1
+    o=np.maximum(r,np.roll(w,-k,1)); c=np.nonzero(o.max(0)>8)[0]; return np.ascontiguousarray(o[:,:min(o.shape[1],c.max()+p)])
 class Words:
     def __init__(s): s.p=prog(VS_T,FS_T); s.v=ctx.vertex_array(s.p,[(buf(np.array([0,0,1,0,0,1,1,1],'f4')),'2f','q')]); s.c={}
     def tex(s,w,fs=420,fn=RK):
         if (w,fn) not in s.c:
-            f=ImageFont.truetype(fn,fs,layout_engine=ImageFont.Layout.RAQM); kw=dict(direction='rtl',language='ar'); b=f.getbbox(w,anchor='ls',**kw); p=60; W,H=b[2]-b[0]+2*p,int(fs*2.10); im=Image.new('L',(W,H),0); ImageDraw.Draw(im).text((p-b[0],int(fs*1.50)),w,font=f,fill=255,anchor='ls',**kw); a=np.array(im); t=ctx.texture((W,H),1,a.tobytes(),alignment=1); t.build_mipmaps(); t.anisotropy=8; t.repeat_x=t.repeat_y=False; s.c[(w,fn)]=(t,W/fs,H/fs,(W-2*p)/fs,p/fs)
+            f=ImageFont.truetype(fn,fs,layout_engine=ImageFont.Layout.RAQM); kw=dict(direction='rtl',language='ar'); b=f.getbbox(w,anchor='ls',**kw); p=60; W,H=b[2]-b[0]+2*p,int(fs*2.10); im=Image.new('L',(W,H),0); ImageDraw.Draw(im).text((p-b[0],int(fs*1.50)),w,font=f,fill=255,anchor='ls',**kw); a=waw(np.array(im),fs,p,.27 if w=='وتُنسى' else .5) if w[0]=='و' and w!='ولا' else np.array(im); W=a.shape[1]; t=ctx.texture((W,H),1,a.tobytes(),alignment=1); t.build_mipmaps(); t.anisotropy=8; t.repeat_x=t.repeat_y=False; s.c[(w,fn)]=(t,W/fs,H/fs,(W-2*p)/fs,p/fs)
         return s.c[(w,fn)]
     def line(s,txt,times,c,size,gap=.20):
         """c = centre of the line (x,y,z of baseline middle); size = font size in world units -> word quads"""
