@@ -1,0 +1,1 @@
+ffmpeg -y -loglevel error -framerate 30 -i fr/%05d.png -i aud/final.wav -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -c:v libx264 -preset medium -profile:v high -b:v 14M -maxrate 22M -bufsize 28M -color_primaries bt709 -color_trc bt709 -colorspace bt709 -c:a aac -b:a 320k -ar 48000 -shortest -movflags +faststart out.mp4 && ls -la out.mp4
