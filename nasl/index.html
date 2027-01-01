@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خط نصل</title>
+<meta name="claude:search" content="Arabic typeface specimen and live type lab, in Arabic. Letters are drawn as SVG curves by a small in-page engine. Visitors type text, move weight, contrast and blade-angle sliders, stretch the kashida, browse every letter form, and compare the design with twelve other Arabic typeface samples. Crimson, pink, black and ice blue poster look. Also known as a font showcase or type tester.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <svg id="heroArt" role="img" aria-label="كلمة نصل بخط نصل"></svg>
+  <div class="heroText">
+    <h1><n-t w=".72">خط عربي تقطعه الشفرة ويسيل كالموج</n-t></h1>
+    <label class="ctl" for="heroW"><n-t w=".5">حرّك الوزن</n-t><input type="range" id="heroW" min="0" max="100" value="82"></label>
+  </div>
+</header>
+
+<main>
+<section class="lab">
+  <h2><n-t w=".8">اكتب كلمتك</n-t></h2>
+  <div class="stage"><svg id="labArt" role="img"></svg></div>
+  <p id="labNote" role="status"></p>
+  <div class="panel">
+    <label class="ctl wide" for="labText"><n-t w=".5">النص</n-t><input type="text" id="labText" value="هدوء العاصفة" maxlength="48" autocomplete="off"></label>
+    <label class="ctl" for="labW"><n-t w=".5">الوزن</n-t><input type="range" id="labW" min="0" max="100" value="74"></label>
+    <label class="ctl" for="labC"><n-t w=".5">التباين</n-t><input type="range" id="labC" min="0" max="100" value="60"></label>
+    <label class="ctl" for="labK"><n-t w=".5">ميل الشفرة</n-t><input type="range" id="labK" min="0" max="100" value="50"></label>
+    <label class="ctl" for="labQ"><n-t w=".5">شدّ المنحنى</n-t><input type="range" id="labQ" min="0" max="100" value="45"></label>
+    <div class="btns">
+      <button id="labBones" aria-pressed="false"><n-t w=".6">أظهر العقد والمقابض</n-t></button>
+      <button id="labCopy"><n-t w=".6" id="copyT">انسخ الرسم</n-t></button>
+    </div>
+  </div>
+</section>
+
+<section class="how">
+  <div class="howArt"><svg id="boneArt" role="img" aria-label="حرف الهاء مع عقد المنحنيات ومقابضها"></svg></div>
+  <div>
+    <h2><n-t w=".8">أربع أفكار تصنع شخصيته</n-t></h2>
+    <div class="ideas" id="ideas"></div>
+  </div>
+</section>
+
+<section class="weights">
+  <h2><n-t w=".8">من الهمس إلى الصرخة</n-t></h2>
+  <div id="weightRows"></div>
+  <p><n-t w=".4">ليست أوزاناً مرسومة كلاً على حدة. رسم واحد يتغير سمكه باستمرار، وكل درجة بينها صالحة.</n-t></p>
+</section>
+
+<section class="letters">
+  <h2><n-t w=".8">كل حرف في كل موضع</n-t></h2>
+  <div class="forms" id="forms" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+  <svg id="digits" role="img" aria-label="الأرقام والترقيم"></svg>
+</section>
+
+<section class="kash">
+  <svg id="kashArt" role="img" aria-label="كلمة جمال بكشيدة ممتدة"></svg>
+  <div class="row">
+    <p><n-t w=".55">الكشيدة هنا موجة. تنخفض وترقّ في وسطها ثم تعود، فلا تبدو خطاً ميتاً بين حرفين.</n-t></p>
+    <label class="ctl" for="kashN"><n-t w=".5">مدّ الكلمة</n-t><input type="range" id="kashN" min="0" max="14" value="7"></label>
+  </div>
+</section>
+
+<section class="cmp">
+  <h2><n-t w=".8">وجهاً لوجه</n-t></h2>
+  <p><n-t w=".42">كل العينات بالوزن العريض، وبارتفاع ألف واحد، حتى يكون الحكم على الرسم لا على الحجم. اختر عبارة، ثم اختر خصماً من القائمة.</n-t></p>
+  <div class="chips" id="chips" role="group" aria-label="العبارة"></div>
+  <div class="duel" id="duel"></div>
+  <div class="list" id="list"></div>
+  <div class="measure">
+    <h3><n-t w=".75" id="mTitle"></n-t></h3>
+    <p><n-t w=".42">طول عبارة «قوة الحروف في هدوء المعنى» مقيساً بعدد مرات ارتفاع الألف. الأقصر يتسع لحجم أكبر في المساحة نفسها.</n-t></p>
+    <div id="bars"></div>
+  </div>
+</section>
+
+<section class="use">
+  <h2><n-t w=".8">في الاستعمال</n-t></h2>
+  <div class="posters" id="posters"></div>
+  <p><n-t w=".42">ملصقات تخيلية لعرض الخط.</n-t></p>
+</section>
+
+<section class="read">
+  <h2><n-t w=".8">ويُقرأ أيضاً</n-t></h2>
+  <div class="cols">
+    <p class="big"><n-t w=".5">كان الخطاط يبري قصبته قبل أن يكتب، لأن جمال الحرف يبدأ من زاوية القطع لا من حركة اليد.</n-t></p>
+    <p><n-t w=".4">في نصل تظهر تلك الزاوية في رأس كل ألف وسن ونقطة. ثم يلين الحرف حين يلامس السطر، فتتصل الكلمة كأنها جرّة واحدة. السن حاد من يمينه، منساب من يساره، لأن العين العربية تقرأ في هذا الاتجاه. وكل نص في هذه الصفحة رسمه المحرك نفسه أمامك، من دون تحميل أي ملف خط.</n-t></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <svg id="footArt" aria-hidden="true"></svg>
+  <p><n-t w=".5">عينات خط ثمانية معروضة كصور ثابتة للمقارنة فقط، وحقوقه محفوظة لشركة ثمانية للنشر والتوزيع. بقية الخطوط مفتوحة الترخيص. رُسمت حروف نصل من الصفر ولم تُشتق من أي خط منها.</n-t></p>
+</footer>
+
+<script src="src/engine.js"></script>
+<script src="src/glyphs.js"></script>
+<script src="src/shaper.js"></script>
+<script src="src/compare.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
