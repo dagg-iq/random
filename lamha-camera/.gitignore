@@ -1,0 +1,4 @@
+node_modules
+dist
+public/wasm
+tests/e2e/out
