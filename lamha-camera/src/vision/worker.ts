@@ -109,6 +109,7 @@ async function init(m: Extract<ToWorker, { type: 'init' }>) {
     poser = await makePoser(delegate);
     warm();
   }
+  if (auto) await race();
   // يُجهَّز نموذج الوجه الآن لا عند أول لقطة، وإلا توقف التحليل ثانية كاملة قد تضيع فيها قفزة.
   facer = await makeFacer(delegate);
   facer.detect(blank());
@@ -124,6 +125,36 @@ function blank() {
   const c = new OffscreenCanvas(256, 256);
   c.getContext('2d')!.fillRect(0, 0, 256, 256);
   return c;
+}
+
+/** زمن الاستدلال المعتاد بعد التسخين. */
+function bench() {
+  const ms: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const t = performance.now();
+    warm();
+    ms.push(performance.now() - t);
+  }
+  return median(ms);
+}
+
+/** يُحسم الأبطأ الواضح أثناء التحميل، كي لا يتوقف التحليل للتبديل بينما يقفز أحدهم. */
+async function race() {
+  const gpu = bench();
+  if (gpu < 35) return;
+  const old = poser;
+  poser = await makePoser('CPU');
+  warm();
+  const cpu = bench();
+  auto = false;
+  console.debug(`[لمحة] GPU ${gpu.toFixed(0)}ms، CPU ${cpu.toFixed(0)}ms`);
+  if (cpu < gpu) {
+    old?.close();
+    delegate = 'CPU';
+  } else {
+    poser.close();
+    poser = old;
+  }
 }
 
 /** بعض الأجهزة يكون فيها GPU أبطأ من المعالج؛ نقيس ثم نختار الأسرع. */
