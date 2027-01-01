@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خط قسطاس</title>
+<meta name="claude:search" content="Arabic typeface specimen and letter-drawing studio, in Arabic. Every word on the page is drawn as SVG curves from measured letters. Visitors type text, switch between seven weights, show the grid, pen path and nodes, inspect each letter in every position, and compare the design with twelve other Arabic typeface samples. Yellow, black and blue drafting-table look. Also known as a font showcase or type tester.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <nav aria-label="أقسام الصفحة">
+    <a href="#try"><n-t w="متوسط">جرّب</n-t></a><a href="#studio"><n-t w="متوسط">الاستوديو</n-t></a><a href="#weights"><n-t w="متوسط">الأوزان</n-t></a><a href="#compare"><n-t w="متوسط">المقارنة</n-t></a>
+  </nav>
+  <svg id="heroArt" role="img" aria-label="كلمة قسطاس فوق خطوط القياس"></svg>
+  <div class="heroText">
+    <h1><n-t w="عريض">خط عربي لا يعلو فيه حرف ولا يهبط إلا بقياس</n-t></h1>
+    <div class="pick" id="heroW" role="group" aria-label="وزن الكلمة"></div>
+  </div>
+</header>
+
+<main>
+<section id="try">
+  <h2><n-t w="ثقيل">اكتب أي كلمة</n-t></h2>
+  <div class="stage"><svg id="tryArt" role="img"></svg></div>
+  <p id="tryNote" role="status"></p>
+  <div class="tools">
+    <label for="tryText"><n-t w="متوسط">النص</n-t><input type="text" id="tryText" value="كل حرف في مكانه" maxlength="40" autocomplete="off"></label>
+    <div class="pick" id="tryW" role="group" aria-label="الوزن"></div>
+    <div class="pick" id="tryShow" role="group" aria-label="ما يظهر فوق الرسم">
+      <button id="tGrid" aria-pressed="true"><n-t w="متوسط">خطوط القياس</n-t></button>
+      <button id="tNodes" aria-pressed="false"><n-t w="متوسط">العقد</n-t></button>
+      <button id="tCopy"><n-t w="متوسط" id="copyT">انسخ الرسم</n-t></button>
+    </div>
+  </div>
+</section>
+
+<section id="studio" class="studio">
+  <h2><n-t w="ثقيل">استوديو الحرف</n-t></h2>
+  <p class="lead"><n-t w="عادي">اختر حرفاً وافتحه. ترى مسار القلم في وسطه، والعقد التي تصنع حدوده، والخطوط التي يقف عليها، وقياسه بوحدات الرسم حيث ارتفاع الألف سبعمئة وعشرون.</n-t></p>
+  <div class="bench">
+    <div class="board">
+      <svg id="board" role="img"></svg>
+      <div class="pick" id="layers" role="group" aria-label="الطبقات">
+        <button id="lInk" aria-pressed="true"><n-t w="متوسط">الحبر</n-t></button>
+        <button id="lPen" aria-pressed="true"><n-t w="متوسط">مسار القلم</n-t></button>
+        <button id="lNode" aria-pressed="true"><n-t w="متوسط">العقد</n-t></button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="forms" id="forms"></div>
+      <dl id="facts"></dl>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section class="rules">
+  <h2><n-t w="ثقيل">أربع قواعد تحكم كل شيء</n-t></h2>
+  <div id="rules"></div>
+</section>
+
+<section id="weights" class="weights">
+  <h2><n-t w="ثقيل">سبعة أوزان من قلم واحد</n-t></h2>
+  <div id="rows"></div>
+</section>
+
+<section class="audit">
+  <h2><n-t w="ثقيل">كل شكل قيس بعد رسمه</n-t></h2>
+  <p class="lead"><n-t w="عادي">برنامج مستقل يقيس الشكل النهائي نفسه، لا المعادلة التي رسمته. يطلق شعاعاً عبر كل ضلع ليقيس سماكته، ويفحص السطر والوصلات والانحناء، ثم يشكّل كل زوج من الحروف ويبحث عن نقطة تلامس جارها.</n-t></p>
+  <div class="figs" id="figs"></div>
+</section>
+
+<section class="digits"><svg id="digits" role="img" aria-label="الأرقام العربية وعلامات الترقيم"></svg></section>
+
+<section id="compare" class="cmp">
+  <h2><n-t w="ثقيل">وجهاً لوجه مع اثني عشر خطاً</n-t></h2>
+  <p class="lead"><n-t w="عادي">الوزن العريض في كل عينة، وارتفاع الألف واحد، فيكون الحكم على الرسم لا على الحجم. اختر عبارة ثم اختر خطاً من القائمة.</n-t></p>
+  <div class="pick" id="words" role="group" aria-label="العبارة"></div>
+  <div class="duel" id="duel"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="use">
+  <h2><n-t w="ثقيل">في الشارع وعلى الرف</n-t></h2>
+  <div class="posters" id="posters"></div>
+  <p class="small"><n-t w="عادي">تصاميم تخيلية لعرض الخط.</n-t></p>
+</section>
+
+<section class="read">
+  <p class="big"><n-t w="متوسط">القسطاس في العربية أعدل الموازين. سُمي الخط به لأن كل حرف فيه وُزن قبل أن يُكتب.</n-t></p>
+  <div class="cols">
+    <p><n-t w="عادي">السطر في هذا الخط قضيب واحد لا ينكسر. تنزل عليه الأسنان بزاوية قائمة من اليمين، وتنساب منه بقوس واحد إلى اليسار، فتقرأ العين الكلمة كتلة واحدة متماسكة.</n-t></p>
+    <p><n-t w="عادي">والنقاط مربعات تقف كلها على ارتفاع واحد فوق الحروف القصيرة، سواء كانت فوق سن أو فوق حلقة. لهذا يبدو أعلى السطر مستقيماً كأسفله، ولهذا يبقى النص هادئاً حتى حين تكثر نقاطه.</n-t></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <svg id="footArt" aria-hidden="true"></svg>
+  <p><n-t w="متوسط">عينات خط ثمانية صور ثابتة للمقارنة فقط، وحقوقه محفوظة لشركة ثمانية للنشر والتوزيع. بقية الخطوط مفتوحة الترخيص. رُسم قسطاس من الصفر ولم يُشتق من أي خط منها.</n-t></p>
+</footer>
+
+<script src="src/qistas.js"></script>
+<script src="src/shaper.js"></script>
+<script src="src/skeleton.js"></script>
+<script src="src/compare.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
