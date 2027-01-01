@@ -17,7 +17,7 @@ function detect(dur: number, state: (t: number) => BodyState, o: RunOpts = {}, s
 
 describe('القفز الحقيقي يُلتقط مرة واحدة وفي وقته', () => {
   for (const fps of [12, 20, 30, 60]) {
-    for (const height of [0.15, 0.3, 0.5]) {
+    for (const height of [0.1, 0.15, 0.3, 0.5]) {
       it(`ارتفاع ${height * 100} سم عند ${fps} إطار/ث`, () => {
         let worst = 0;
         for (let seed = 1; seed <= 20; seed++) {
@@ -56,6 +56,35 @@ describe('القفز الحقيقي يُلتقط مرة واحدة وفي وقت
       expect(hit / N).toBeGreaterThanOrEqual(fps < 10 ? 0.9 : 0.97);
     });
   }
+
+  for (const fps of [12, 20, 30])
+    it(`قفز متواصل بلا توقف عند ${fps} إطار/ث: كل قفزة تُلتقط`, () => {
+      const g = 9.81;
+      const h = 0.14;
+      const flight = 2 * Math.sqrt((2 * h) / g);
+      const ground = 0.22; // تلامس قصير كما في القفز المتتابع
+      const T = flight + ground;
+      for (let seed = 1; seed <= 15; seed++) {
+        const ev = detect(8, (t) => {
+          const u = t - 1 < 0 || t > 1 + 8 * T ? -1 : (t - 1) % T;
+          if (u < 0) return { feet: 0, trunk: 0 };
+          if (u < ground) return { feet: 0, trunk: -0.1 * Math.sin((Math.PI * u) / ground) };
+          const w = u - ground;
+          const y = (g * flight * w) / 2 - (g * w * w) / 2;
+          return { feet: y, trunk: y, toes: 1 };
+        }, { fps, seed });
+        expect(ev, `seed ${seed}`).toHaveLength(8);
+      }
+    });
+
+  it('يضيع الشخص من النموذج وهو يصعد (ضبابية أو خروج من الكادر)', () => {
+    for (let seed = 1; seed <= 15; seed++) {
+      const j = jump(0.35, 1.5);
+      const ev = detect(j.end + 1, j.state, { seed, gone: [j.apex - 0.12, j.apex + 0.2] });
+      expect(ev).toHaveLength(1);
+      expect(Math.abs((ev[0].e.t - 1000) / 1000 - j.apex)).toBeLessThan(0.09);
+    }
+  });
 
   it('ثلاث قفزات متتالية = ثلاث لقطات', () => {
     const js = [1.5, 3.2, 4.9].map((a) => jump(0.3, a));

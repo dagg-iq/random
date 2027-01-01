@@ -126,6 +126,8 @@ srv.close();
 writeFileSync(`${out}truth.json`, JSON.stringify(truth));
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', `${out}frames/%04d.jpg`, ...a]);
 ff('-c:v', 'copy', `${out}cam.mjpeg`);
+// قفز متواصل: نقتطع ما حول القفزتين فقط، فتصبح قفزة كل ثانية تقريبًا.
+ff('-vf', "select='between(n,46,79)+between(n,137,165)',setpts=N/30/TB", '-c:v', 'mjpeg', '-q:v', '2', `${out}rapid.mjpeg`);
 ff('-c:v', 'libvpx-vp9', '-deadline', 'realtime', '-cpu-used', '6', '-b:v', '14M', '-pix_fmt', 'yuv420p', `${out}jump.webm`);
 await need('face.jpg', 'mediapipe-assets/portrait.jpg');
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', '30', '-t', '3', '-i', `${out}face.jpg`,

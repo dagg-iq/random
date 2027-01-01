@@ -37,6 +37,8 @@ export interface MomentEvent {
   confidence: number;
   /** ارتفاع القفزة كنسبة من طول الجسم (للقفز فقط). */
   rise?: number;
+  /** الجاذبية المقيسة من مسار الجسم ÷ المتوقعة؛ 1 يعني فيديو بسرعته الطبيعية. */
+  gravity?: number;
 }
 
 /** فهارس نقاط MediaPipe Pose. */

@@ -8,6 +8,8 @@ export interface Body {
   cy: number;
   /** أخفض نقطة في القدمين، أو null إن كانتا خارج الكادر. */
   feet: number | null;
+  /** ارتفاع كل كاحل في الصورة، أو null إن لم يظهر. */
+  ankles: [number | null, number | null];
   /** تقدير طول الجسم من هذا الإطار وحده. */
   size: number;
 }
@@ -34,7 +36,10 @@ export function measure(pose: Pose, aspect: number): Body | null {
   const torso = Math.hypot(sx - hx, sy - hy) / 0.29;
   const nose = pose[P.nose];
   const tall = both && ok(nose) ? ((pose[P.ankleL].y + pose[P.ankleR].y) / 2 - nose.y) / 0.89 : 0;
-  return { cx: (sx + hx) / 2, cy: (sy + hy) / 2, feet, size: Math.max(torso, tall) };
+  // الضبابية أثناء القفز تخفض ثقة النموذج بالقدمين، فنقبل ثقة أدنى هنا.
+  const ankle = (i: number) => (pose[i].v >= 0.25 && inside(pose[i]) ? pose[i].y : null);
+  const ankles: Body['ankles'] = [ankle(P.ankleL), ankle(P.ankleR)];
+  return { cx: (sx + hx) / 2, cy: (sy + hy) / 2, feet, ankles, size: Math.max(torso, tall) };
 }
 
 export interface Box {

@@ -21,6 +21,8 @@ export interface BodyState {
   x?: number;
   /** امتداد المعصم الأيمن جانبيًا (0..1). */
   punch?: number;
+  /** تدلي أصابع القدم في الهواء (0..1)، كما في كل قفزة حقيقية. */
+  toes?: number;
   camY?: number;
   camX?: number;
   scale?: number;
@@ -52,8 +54,9 @@ export function pose(s: BodyState, H: number, floor: number, aspect: number, noi
   set(P.hipR, -0.08, 0.53, s.trunk);
   set(P.kneeL, 0.08, 0.28, (s.trunk + s.feet) / 2);
   set(P.kneeR, -0.08, 0.28, (s.trunk + s.feet) / 2);
-  for (const [i, up] of [[P.ankleL, 0.04], [P.heelL, 0.015], [P.toeL, 0]] as const) set(i, 0.08, up, s.feet + (s.oneFoot ?? 0));
-  for (const [i, up] of [[P.ankleR, 0.04], [P.heelR, 0.015], [P.toeR, 0]] as const) set(i, -0.08, up, s.feet);
+  const drop = 0.055 * (s.toes ?? 0);
+  for (const [i, up] of [[P.ankleL, 0.04], [P.heelL, 0.015], [P.toeL, -drop]] as const) set(i, 0.08, up, s.feet + (s.oneFoot ?? 0));
+  for (const [i, up] of [[P.ankleR, 0.04], [P.heelR, 0.015], [P.toeR, -drop]] as const) set(i, -0.08, up, s.feet);
   return lm;
 }
 
@@ -76,7 +79,7 @@ export function jump(height: number, at: number) {
       if (t < t0 + flight) {
         const u = t - t0;
         const y = v0 * u - 0.5 * g * u * u;
-        return { feet: y, trunk: y };
+        return { feet: y, trunk: y, toes: Math.min(1, u / 0.06, (flight - u) / 0.06) };
       }
       const u = t - t0 - flight;
       return u < 0.5 ? { feet: 0, trunk: -0.2 * Math.sin((Math.PI * u) / 0.5) } : { feet: 0, trunk: 0 };
@@ -94,6 +97,8 @@ export interface RunOpts {
   /** هل تعويض الكاميرا متاح للكاشف؟ */
   compensate?: boolean;
   tweak?: (p: Pose) => Pose;
+  /** فترة لا يرى فيها النموذج أحدًا. */
+  gone?: [number, number];
   /** احتمال إسقاط عينة (معالج مشغول). */
   drop?: number;
 }
@@ -111,7 +116,7 @@ export function* samples(dur: number, state: (t: number) => BodyState, o: RunOpt
     yield {
       t: 1000 + t * 1000,
       aspect,
-      poses: [p],
+      poses: o.gone && t > o.gone[0] && t < o.gone[1] ? [] : [p],
       cam: compensate ? { x: s.camX ?? 0, y: s.camY ?? 0 } : { x: 0, y: 0 },
       luma: 0.5,
     };

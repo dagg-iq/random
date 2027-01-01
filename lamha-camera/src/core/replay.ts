@@ -1,5 +1,6 @@
 import { ActionDetector } from './action';
 import { JumpDetector } from './jump';
+import { median } from './math';
 import type { MomentEvent, PoseSample } from './types';
 
 export interface Found {
@@ -21,14 +22,24 @@ export function findJumps(track: readonly PoseSample[], slow: number, sensitivit
 }
 
 /**
- * الفيديو البطيء يُحفظ غالبًا ممدودًا زمنيًا، فتبدو الجاذبية فيه أضعف ولا تتعرف عليه الفيزياء.
- * نجرب السرعات الشائعة ونأخذ أول سرعة تظهر فيها قفزات.
+ * الفيديو البطيء يُحفظ غالبًا ممدودًا زمنيًا، فتبدو الجاذبية فيه أضعف.
+ * نجرب السرعات الشائعة ونختار التي تجعل الجاذبية المقيسة أقرب إلى الحقيقية.
  */
 export function findMoments(track: readonly PoseSample[], sensitivity: number): Found[] {
-  for (const slow of [1, 4, 8, 2]) {
+  let best: Found[] = [];
+  let error = Infinity;
+  for (const slow of [1, 2, 4, 8]) {
     const j = findJumps(track, slow, sensitivity);
-    if (j.length) return j;
+    if (!j.length) continue;
+    const g = j.flatMap((f) => f.ev.gravity ?? []);
+    // كل مضاعفة للسرعة تغيّر الجاذبية المقيسة أربع مرات، فالتمييز واضح. والسرعة العادية مرجّحة.
+    const e = (g.length ? Math.abs(Math.log2(median(g))) : 3) + (slow === 1 ? -0.5 : 0);
+    if (e < error) {
+      error = e;
+      best = j;
+    }
   }
+  if (best.length) return best;
   const a = new ActionDetector(sensitivity);
   return track.flatMap((s) => {
     const ev = a.push(s);

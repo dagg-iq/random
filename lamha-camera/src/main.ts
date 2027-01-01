@@ -1,6 +1,7 @@
 import '@fontsource-variable/alexandria';
 import './style.css';
 import type { Advice } from './core/coach';
+import { redevelop } from './develop';
 import { Engine, type Mode } from './engine';
 import { analyzeVideo } from './import';
 import { Store, type Shot } from './store';
@@ -66,9 +67,13 @@ const engine = new Engine(video, vision, {
     b.classList.add('on');
     trace.mark(ev.t);
   },
-  async developed({ shot }) {
+  async developed({ shot, final }) {
+    // حُذفت قبل أن يكتمل تحسينها.
+    if (final && !store.get(shot.id)) return;
     await addShot(shot);
-    if (cfg.review) showReview(shot);
+    viewer.updated(shot);
+    if (cfg.review && !final) showReview(shot);
+    else if (reviewed?.id === shot.id && !$('#review').hidden) setBlob($<HTMLImageElement>('#review img'), shot.photo);
   },
   failed: (m) => toast(m),
   sample(r, d) {
@@ -76,6 +81,7 @@ const engine = new Engine(video, vision, {
     if (cfg.overlay) drawOverlay(overlay, r.sample, d.airborne);
   },
   advice: (a) => setAdvice(a),
+  reviewing: () => !!document.querySelector('#viewer[open],#gallery[open]'),
 });
 engine.mode = cfg.mode;
 engine.look = cfg.look;
@@ -303,7 +309,29 @@ $('#to-settings').onclick = () => {
       if (key === 'overlay' && !cfg.overlay) drawOverlay(overlay, null, false);
     },
   );
+  $('#s-report').textContent = report();
   settingsDlg.showModal();
+};
+function report() {
+  const { stats, ring, camera } = engine;
+  const set = camera.track?.getSettings();
+  return [
+    `الكاميرا: ${set ? `${set.width}×${set.height}` : 'مغلقة'}، ${ring.fps.toFixed(0)} إطار/ث`,
+    `التحليل: ${stats.rate.toFixed(0)} مرة/ث، ${stats.ms.toFixed(0)}ms، ${vision.delegate ?? 'لم يجهز'}`,
+    `الذاكرة: ${ring.size.held}/${ring.size.capacity} إطارًا، غالق سريع: ${camera.frozen ? 'نعم' : 'لا'}`,
+    `قفزات مكتشفة: ${stats.seen}، لقطات: ${stats.shots}، الوضع: ${engine.mode}، الحساسية: ${cfg.sensitivity}`,
+    ...stats.log,
+    navigator.userAgent,
+  ].join('\n');
+}
+$('#s-copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(report());
+    toast('نُسخ التقرير');
+  } catch {
+    getSelection()?.selectAllChildren($('#s-report'));
+    toast('حُدد النص، انسخه يدويًا');
+  }
 };
 $('#s-close').onclick = () => settingsDlg.close();
 
@@ -369,6 +397,23 @@ document.addEventListener('visibilitychange', () => {
   } else void openCamera();
 });
 
-void store.open().then(refresh);
+void store.open().then(async () => {
+  refresh();
+  // لقطات أُغلقت الصفحة قبل تحسينها.
+  for (const s of store.all().filter((x) => x.raw)) {
+    try {
+      const { pick, look } = s;
+      const photo = await redevelop(s, pick, look);
+      if (!store.get(s.id)) continue;
+      if (s.pick === pick && s.look === look) s.photo = photo;
+      s.raw = false;
+      await store.put(s);
+      viewer.updated(s);
+      refresh();
+    } catch {
+      break;
+    }
+  }
+});
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window) void navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -159,7 +159,9 @@ export async function analyzeVideo(
         last = px;
         frames.push({ t: t * 1000, canvas: c });
       }
-      if (frames.length) onShot(await develop(frames, f.ev, track, f.near, opts.look, vision));
+      if (frames.length) {
+        await develop(frames, f.ev, { history: track, near: f.near, look: opts.look, vision, emit: (d) => d.final && onShot(d) });
+      }
       for (const x of frames) x.canvas.width = x.canvas.height = 1;
     }
     progress('develop', found.length, found.length);

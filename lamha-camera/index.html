@@ -92,7 +92,15 @@
     <p>الإعدادات</p>
     <span class="round"></span>
   </header>
-  <form id="s-form" method="dialog"></form>
+  <div class="body">
+    <form id="s-form" method="dialog"></form>
+    <details>
+      <summary>تقرير التشخيص</summary>
+      <p>إن فاتت قفزة فانسخ هذا التقرير بعدها مباشرة وأرسله. لا يحتوي صورًا.</p>
+      <pre id="s-report"></pre>
+      <button id="s-copy" class="line" type="button">نسخ التقرير</button>
+    </details>
+  </div>
 </dialog>
 
 <dialog id="importing" aria-label="تحليل الفيديو">

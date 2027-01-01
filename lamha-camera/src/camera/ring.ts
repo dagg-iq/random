@@ -17,7 +17,7 @@ export class FrameRing {
   private gaps: number[] = [];
   private lastT = 0;
   private skipped = 0;
-  /** أثناء الطيران نحفظ كل إطار بلا استثناء. */
+  /** انثناء أو طيران: نكثّف الإطارات حول القفزة على حساب طول الذاكرة. */
   hot = false;
 
   constructor(private budgetMB: number) {}
@@ -44,8 +44,8 @@ export class FrameRing {
     if (this.gaps.length > 40) this.gaps.shift();
     this.lastT = t;
 
-    // إن لم تتسع الذاكرة لـ 0.9 ثانية بكل الإطارات، نحفظ إطارًا ونترك آخر في وقت السكون.
-    const stride = this.hot ? 1 : Math.max(1, Math.ceil((this.fps * 0.9) / this.capacity));
+    // يجب أن تبقى الذروة في الذاكرة حتى يُحسم أمرها: 0.55 ثانية وقت القفز، و0.9 في السكون.
+    const stride = Math.max(1, Math.ceil((this.fps * (this.hot ? 0.55 : 0.9)) / this.capacity - 0.05));
     if (++this.skipped < stride) return null;
     this.skipped = 0;
 

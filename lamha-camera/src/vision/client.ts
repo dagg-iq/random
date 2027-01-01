@@ -65,12 +65,19 @@ export class Vision {
     });
   }
 
-  checkHeads(bitmaps: (ImageBitmap | null)[]): Promise<(FaceInfo | null)[]> {
-    const id = this.nextId++;
-    return new Promise((res) => {
-      this.heads.set(id, res);
-      this.send({ type: 'heads', id, bitmaps }, bitmaps.filter((b) => b !== null));
-    });
+  /** وجه واحد في كل رسالة، فيتخللها تحليل الإطارات ولا تفوت قفزة تالية أثناء الفحص. */
+  async checkHeads(bitmaps: (ImageBitmap | null)[]): Promise<(FaceInfo | null)[]> {
+    const out = await Promise.all(
+      bitmaps.map((b) => {
+        if (!b) return Promise.resolve([null]);
+        const id = this.nextId++;
+        return new Promise<(FaceInfo | null)[]>((res) => {
+          this.heads.set(id, res);
+          this.send({ type: 'heads', id, bitmaps: [b] }, [b]);
+        });
+      }),
+    );
+    return out.map((f) => f[0] ?? null);
   }
 
   setPeople(people: number) {

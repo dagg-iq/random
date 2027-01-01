@@ -96,6 +96,9 @@ void main(){
   o=vec4(clamp(c,0.,1.),1);
 }`;
 
+/** يُستدعى بين الدفعات: يتنازل عن المعالج، ويتوقف ما دام أحد يتحرك أمام الكاميرا. */
+export type Gate = () => Promise<void>;
+
 class Gl {
   readonly canvas = new OffscreenCanvas(2, 2);
   readonly gl: WebGL2RenderingContext;
@@ -139,7 +142,41 @@ class Gl {
     return t;
   }
 
-  run(
+  /**
+   * يرسم شرائح أفقية بدل رسم الصورة دفعة واحدة. معالج الرسوميات لا يقاطع عملية بدأها،
+   * فرسم كامل الصورة كان يجمّد كشف القفز أكثر من ثانية على الأجهزة البطيئة وتضيع قفزة.
+   */
+  private async draw(w: number, h: number, gate: Gate) {
+    const { gl } = this;
+    let rows = 24;
+    for (let y = 0; y < h; ) {
+      await gate();
+      const t = performance.now();
+      const n = Math.min(rows, h - y);
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, y, w, n);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.SCISSOR_TEST);
+      await this.done();
+      y += n;
+      // نحو 12 مللي ثانية لكل شريحة مهما كانت سرعة الجهاز.
+      rows = Math.round(clamp((n * 12) / Math.max(1, performance.now() - t), 8, rows * 3));
+    }
+  }
+
+  /** ينتظر انتهاء ما أُرسل إلى معالج الرسوميات فعلًا. */
+  private async done() {
+    const { gl } = this;
+    const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    if (!f) return;
+    const until = performance.now() + 4000;
+    while (gl.clientWaitSync(f, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() < until) await new Promise((r) => setTimeout(r, 1));
+    gl.deleteSync(f);
+  }
+
+  async run(
+    gate: Gate,
     ref: ImageBitmap,
     nbs: readonly ImageBitmap[],
     fields: readonly Field[],
@@ -160,7 +197,10 @@ class Gl {
     gl.viewport(0, 0, w, h);
 
     load(ref, 0);
-    nbs.forEach((b, i) => load(b, i + 1));
+    for (let i = 0; i < nbs.length; i++) {
+      await gate();
+      load(nbs[i], i + 1);
+    }
     const P = this.merge;
     gl.useProgram(P);
     const loc = (n: string) => gl.getUniformLocation(P, n);
@@ -190,7 +230,7 @@ class Gl {
     const fb = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, mid, 0);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    await this.draw(w, h, gate);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.generateMipmap(gl.TEXTURE_2D);
 
@@ -208,7 +248,7 @@ class Gl {
     set('lod', Math.max(2, Math.log2(Math.max(w, h) / 90)));
     gl.uniform3fv(gl.getUniformLocation(F, 'wb'), u.tone.wb);
     gl.uniform1i(gl.getUniformLocation(F, 'look'), LOOKS.indexOf(u.look));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    await this.draw(w, h, gate);
 
     gl.deleteFramebuffer(fb);
     made.forEach((t) => gl.deleteTexture(t));
@@ -242,7 +282,7 @@ export interface EnhanceOptions {
   subject: Box | null;
 }
 
-export async function enhance(ref: ImageBitmap, neighbors: readonly ImageBitmap[], o: EnhanceOptions): Promise<Blob> {
+export async function enhance(ref: ImageBitmap, neighbors: readonly ImageBitmap[], o: EnhanceOptions, gate: Gate): Promise<Blob> {
   if (!shared || shared.gl.isContextLost()) shared = new Gl();
   const nbs = neighbors.slice(0, MAX_NEIGHBORS);
   // نصف الدقة حتى 1080p، وأقل من ذلك لصور 4K.
@@ -251,7 +291,11 @@ export async function enhance(ref: ImageBitmap, neighbors: readonly ImageBitmap[
   const gh = Math.round(ref.height / scale);
   const g0 = gray(ref, gw, gh);
   const t0 = performance.now();
-  const fields = nbs.map((b) => align(g0, gray(b, gw, gh)));
+  const fields: Field[] = [];
+  for (const b of nbs) {
+    await gate();
+    fields.push(align(g0, gray(b, gw, gh)));
+  }
   const t1 = performance.now();
 
   // التصغير يخفض التشويش بمقدار المقياس تقريبًا، والفرق بين إطارين يضاعف تباينه.
@@ -262,13 +306,14 @@ export async function enhance(ref: ImageBitmap, neighbors: readonly ImageBitmap[
   const th = Math.round(ref.height * k);
   const tone = analyze(pixels(ref, tw, th), tw, th, o.subject);
   const after = noise / Math.sqrt(1 + nbs.length * 0.6);
-  shared.run(ref, nbs, fields, scale, {
+  await shared.run(gate, ref, nbs, fields, scale, {
     noise,
     sharp: clamp(1.15 - after * 14, 0.45, 1.05),
     look: o.look,
     tone,
   });
   const t2 = performance.now();
+  await gate();
   const blob = await shared.canvas.convertToBlob({ type: 'image/jpeg', quality: 0.95 });
   console.debug(`[لمحة] محاذاة ${nbs.length} إطارات ${Math.round(t1 - t0)}ms، GPU ${Math.round(t2 - t1)}ms، ترميز ${Math.round(performance.now() - t2)}ms، تشويش ${(noise * 255).toFixed(1)}`);
   return blob;

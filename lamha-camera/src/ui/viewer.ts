@@ -98,6 +98,11 @@ export class Viewer {
     if (!this.dlg.open) this.dlg.showModal();
   }
 
+  /** اكتمل تحسين صورة معروضة الآن. */
+  updated(s: Shot) {
+    if (this.shot?.id === s.id && $('#v-busy').hidden) setBlob(this.img, s.photo);
+  }
+
   private sync() {
     const s = this.shot;
     if (!s) return;

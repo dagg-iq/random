@@ -15,6 +15,8 @@ export interface Shot {
   burst: Blob[];
   times: number[];
   pick: number;
+  /** لم يكتمل تحسينها بعد (أُغلقت الصفحة أثناء الانتظار مثلًا). */
+  raw?: boolean;
   /** الإطار الذي رشّحه الذكاء الاصطناعي. */
   best: number;
   subject: { x0: number; y0: number; x1: number; y1: number } | null;

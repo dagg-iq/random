@@ -1,4 +1,4 @@
-// اختبار التطبيق المبني في متصفح حقيقي. الاستخدام: node run.mjs live|import|face
+// اختبار التطبيق المبني في متصفح حقيقي. الاستخدام: node run.mjs live|rapid|import|face
 // يحتاج: npm run build ثم make-video.mjs
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
@@ -58,7 +58,7 @@ function report(shots, loops) {
 const which = process.argv[2] ?? 'import';
 const live = which !== 'import';
 const b = await chromium.launch({
-  args: live ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${out}${which === 'face' ? 'face' : 'cam'}.mjpeg`] : [],
+  args: live ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-video-capture=${out}${which === 'live' ? 'cam' : which}.mjpeg`] : [],
 });
 const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, permissions: live ? ['camera'] : [] });
 const p = await ctx.newPage();
@@ -83,6 +83,16 @@ try {
     // ابتسامة واحدة مستمرة = لقطة واحدة لا سيل من اللقطات.
     good = shots.length === 1 && shots[0].kind === 'smile';
     console.log(good ? '✓ ابتسامة واحدة التُقطت وحدها' : `✗ ${JSON.stringify(shots.map((s) => s.kind))}`);
+  } else if (which === 'rapid') {
+    // قفزتان كل 63 إطارًا بلا توقف: لا يجوز إسقاط أي منها لأن السابقة ما زالت تُعالج.
+    const SEC = 16;
+    await p.click('#open-camera');
+    await p.waitForTimeout(SEC * 1000);
+    await p.click('#arm');
+    await p.waitForTimeout(2500);
+    const expected = (SEC * 30 * 2) / 63;
+    const shots = await readShots(p);
+    good = report(shots, expected.toFixed(1)) && shots.length >= expected - 2 && shots.length <= expected + 1;
   } else if (live) {
     await p.click('#open-camera');
     await p.waitForFunction(() => document.body.dataset.screen === 'live');
