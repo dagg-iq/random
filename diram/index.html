@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خط ضرام</title>
+<meta name="claude:search" content="Diram, a black high-contrast Arabic display typeface for headlines and posters, shown in Arabic. Type a headline and see it drawn as SVG in several colours, read the idea behind each letter (scimitar, falcon, candle flame, lion's jaw), compare with ten other Arabic headline fonts, browse every glyph with its curve points, and download the OTF. Red-orange and coal look. Also known as a font showcase or type tester.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav aria-label="أقسام الصفحة"><a href="#try">جرّبه</a><a href="#ideas">الأفكار</a><a href="#compare">المقارنة</a><a href="#chart">الحروف</a></nav>
+  <svg id="heroArt" role="img" aria-label="ضرام"></svg>
+  <div class="heroRow">
+    <h1>خط عناوين عربي أسود. كتلة ثقيلة عند السطر، وكل طرف يبتعد عنها يصير لهباً.</h1>
+    <div class="acts"><a class="btn full" href="fonts/Diram-Black.otf" download>حمّل الخط OTF</a><a class="btn" href="#try">اكتب عنوانك</a></div>
+  </div>
+</header>
+<main>
+<section class="try" id="try">
+  <svg id="stage" role="img"></svg>
+  <p id="note" role="status"></p>
+  <div class="tools">
+    <label for="txt">عنوانك، وكل سطر في سطر<textarea id="txt" maxlength="90" spellcheck="false">عاصمة لا تنام
+وقهوة لا تبرد</textarea></label>
+    <div class="sw" id="sw" role="group" aria-label="الألوان"></div>
+    <button class="btn" id="copy">انسخ SVG</button>
+  </div>
+</section>
+
+<section id="ideas">
+  <h2><d-t>لكل حرف فكرة</d-t></h2>
+  <p class="lead">الضِّرام في العربية اشتعال النار، وما دقّ من الحطب فأسرع إليه اللهب. من هنا جاء كل شكل: قمم كالشفرات، وعيون كاللهب، ونقاط كالجمر.</p>
+  <div class="ideas">
+    <article class="idea w e1"><svg data-g="ر" aria-hidden="true"></svg><div><h3><d-t>الراء سيف</d-t></h3><p>كتف عريضة تنحدر إلى حد واحد. أعلاها مقعّر وبطنها ممتلئ، وطرفها حاد كالموس.</p></div></article>
+    <article class="idea "><svg data-g="م" aria-hidden="true"></svg><div><h3><d-t>الميم شمعة</d-t></h3><p>ذروة مائلة، وفي قلبها لهب أبيض صغير، وذيلها خنجر.</p></div></article>
+    <article class="idea e2"><svg data-g="ح" aria-hidden="true"></svg><div><h3><d-t>الحاء صقر</d-t></h3><p>رأس ينقضّ إلى اليمين، ولسان كالمنقار، وكاسة كالهلال.</p></div></article>
+    <article class="idea e3"><svg data-g="ع" aria-hidden="true"></svg><div><h3><d-t>العين فك أسد</d-t></h3><p>فكّان مفتوحان، يرتفع الأسفل منهما شفرة.</p></div></article>
+    <article class="idea "><svg data-g="كـ" aria-hidden="true"></svg><div><h3><d-t>الكاف برق</d-t></h3><p>رمح مائل ينكسر عند المرفق ثم يسقط على السطر.</p></div></article>
+    <article class="idea h"><svg data-g="لا" aria-hidden="true"></svg><div><h3><d-t>لام ألف</d-t></h3><p>نصلان يتقاطعان قرب السطر، وبينهما أجمل فراغ في الخط.</p></div></article>
+    <article class="idea h e1"><svg data-g="ن" aria-hidden="true"></svg><div><h3><d-t>النون قرنان</d-t></h3><p>تاج حاد يميناً وقرن منحنٍ يساراً، والجمرة بينهما.</p></div></article>
+  </div>
+</section>
+
+<section class="cmp" id="compare">
+  <h2><d-t>أمام عشرة خطوط</d-t></h2>
+  <p class="lead">أثقل وزن في كل عينة، وارتفاع الألف واحد في الجميع، والتصغير واحد للاثنين المتقابلين. اختر عبارة وخصماً واحكم بنفسك.</p>
+  <div class="chips" id="words" role="group" aria-label="العبارة"></div>
+  <div class="duel" id="duel"></div>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="use">
+  <h2><d-t>على الجدار والرف</d-t></h2>
+  <div class="posters" id="posters"></div>
+  <p class="small">تصاميم تخيلية. رسومها مأخوذة من حروف الخط نفسه: الصقر حاء، والشعلة ميم، وورق النعناع نقاط.</p>
+</section>
+
+<section class="chart" id="chart">
+  <h2><d-t>كل الحروف</d-t></h2>
+  <p class="lead">اضغط حرفاً لترى العقد والمقابض التي تبني منحنياته، في كل موضع من الكلمة.</p>
+  <div class="bench">
+    <div class="board"><svg id="board" role="img"></svg><div class="forms" id="forms" role="group" aria-label="موضع الحرف"></div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="marks"><svg id="marks" role="img" aria-label="الأرقام وعلامات الترقيم"></svg></div>
+</section>
+</main>
+<footer>
+  <svg class="end" id="endArt" role="img" aria-label="أشعلها"></svg>
+  <div class="acts"><a class="btn full" href="fonts/Diram-Black.otf" download>حمّل الخط OTF</a></div>
+  <p>رُسم ضرام من الصفر ولم يُشتق من أي خط في هذه الصفحة. عينات خط ثمانية صور ثابتة للمقارنة، وحقوقه لشركة ثمانية للنشر والتوزيع. بقية عينات المقارنة، وخط النصوص الصغيرة هنا IBM Plex Sans Arabic، خطوط مفتوحة برخصة OFL.</p>
+</footer>
+<script src="src/diram.js"></script>
+<script src="src/shaper.js"></script>
+<script src="src/compare.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
