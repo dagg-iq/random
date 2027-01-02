@@ -1,5 +1,5 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pen; from pen import *; import letters, masters, masters
+import pen; from pen import *; import letters, masters, hand_waw, hand_beh, hand_sad, hand_hah, hand_kaf, hand_meem
 def make(w):
     P = Params(w); G = {}
     for n, (f, adv, anc) in letters.F.items():
