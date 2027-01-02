@@ -8,7 +8,44 @@ def mix(P, a, b):
         f = lambda u, v: None if u is None else lerp(u, v, P.w)
         k = K((p.z.real+(q.z.real-p.z.real)*P.w)*P.sx, f(p.z.imag, q.z.imag), f(p.o, q.o), f(p.i, q.i), p.sm); k.i = f(p.i, q.i); k.o = f(p.o, q.o); k.sm = p.sm; o.append(k)
     return o
-def two(x, P, a, b, cut=False): x.shape(*mix(P, a, b), cut=cut)
+import json, os
+_E = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'even.json'); EVEN = json.load(open(_E)) if os.path.exists(_E) else {}     # تصحيح السماكة (even.py)
+def _mv(n, d, tk=()):
+    """ينقل العقد بإزاحات محسوبة دون أن يغيّر اتجاهاتها، ويضبط شدّ المنحنيات (t رقم العقدة)"""
+    o = []; j = -1; n = list(n); i = 0
+    while i < len(n):                                # كل منحنى مصحَّح يحمل T في الأصلين
+        if isinstance(n[i], K):
+            j += 1
+            if f't{j}' in tk:
+                f = d.get(f't{j}', (0, 0))
+                if i+1 < len(n) and isinstance(n[i+1], T): n[i+1] = T(n[i+1].a*(1+f[0]), n[i+1].b*(1+f[1]))
+                else: n.insert(i+1, T(1+f[0], 1+f[1]))
+        i += 1
+    j = -1
+    for k in n:
+        if isinstance(k, K):
+            j += 1; v = d.get(str(j)) if d else None
+            if v: q = K(k.z.real+v[0], k.z.imag+v[1], k.o, k.i, k.sm); q.i = k.i; q.o = k.o; q.sm = k.sm; k = q
+        o.append(k)
+    return o
+CUT = float(os.environ.get('SAWI_CUT', 22))           # ميل قطع رؤوس القوائم والأسنان والكؤوس بالدرجات: توقيع الخط
+def _cut(a, b):
+    """يدير كل قطع قائم (ركنان بخط قصير مائل قليلاً) حول وسطه إلى الميل CUT في الأصلين معاً"""
+    ia = [i for i, k in enumerate(a) if isinstance(k, K)]; ib = [i for i, k in enumerate(b) if isinstance(k, K)]; a = list(a); b = list(b); n = len(ia)
+    for j in range(n):
+        r = (j+1) % n; p, q = b[ib[j]], b[ib[r]]; d = q.z-p.z; e = a[ia[r]].z-a[ia[j]].z
+        nxt = b[ib[j]+1] if ib[j]+1 < len(b) else None
+        if p.sm or q.sm or isinstance(nxt, T) or (nxt != L and not (p.o is None and q.i is None)) or not 60 < abs(d) < 190 or not .05 < abs(d.imag/(d.real or 1e-9)) < .22 or p.z.imag < 120: continue
+        for m, im, v in ((a, ia, e), (b, ib, d)):
+            s = math.copysign(abs(v.real)*math.tan(math.radians(CUT)), d.imag); c = (m[im[j]].z.imag+m[im[r]].z.imag)/2
+            for t, f in ((im[j], -.5), (im[r], .5)):
+                k = m[t]; g = K(k.z.real, c+f*s, k.o, k.i, k.sm); g.o, g.i, g.sm = k.o, k.i, k.sm; m[t] = g
+    return a, b
+def two(x, P, a, b, cut=False):
+    if not cut: a, b = _cut(a, b)
+    i = x.n2 = getattr(x, 'n2', -1)+1; e = EVEN.get(f'{getattr(x, "nm", "")}/{i}', ({}, {})); tk = {k for d in e for k in d if k[0] == 't'}; q = mix(P, _mv(a, e[0], tk), _mv(b, e[1], tk))
+    if hasattr(x, 'log'): x.log.append((i, q, cut))
+    x.shape(*q, cut=cut)
 # ── الدال: ظهر مشدود ينساب في الوصلة، وقدم مقطوعة ──
 @g('dal',478,top=(240,0))
 def _(x,P): two(x,P,

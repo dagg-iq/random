@@ -3,7 +3,7 @@ import pen; from pen import *; import letters, masters, hand_waw, hand_beh, hand
 def make(w):
     P = Params(w); G = {}
     for n, (f, adv, anc) in letters.F.items():
-        x = Glyph(P, adv*P.sx); x.adv0 = adv; x.a = {k: (a*P.sx, b) for k, (a, b) in anc.items()}; f(x, P); G[n] = x
+        x = Glyph(P, adv*P.sx); x.adv0 = adv; x.nm = n; x.a = {k: (a*P.sx, b) for k, (a, b) in anc.items()}; f(x, P); G[n] = x
     return G, P
 if __name__ == '__main__':
     import cairosvg; w = float(sys.argv[2]); G, P = make(w); b = ''; y = 0; W = 0
