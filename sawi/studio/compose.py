@@ -3,7 +3,7 @@ import os, sys, functools, math, unicodedata, numpy as np, pathops
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ink import tidy, contours, svg_d; from pen import Glyph, OP; from font import make
 W = float(os.environ.get('SAWI_W', .72)); lerp = lambda a, b: round(a+(b-a)*W, 3)
-G, P = make(W); B, A, X, TT, D = P.B, 700, 400, 346, -232; SPACE = round(lerp(240, 200))
+G, P = make(W); B, A, X, TT, D = P.B, 700, 400, 346, -232; SPACE = round(lerp(240, 225))
 def rect(x0, x1):
     p = pathops.Path(); p.moveTo(x0, 0); p.lineTo(x1, 0); p.lineTo(x1, B); p.lineTo(x0, B); p.close(); return p
 def _put(n, ink, adv): q = Glyph(P, adv); q.ink = ink; G[n] = q; return q
@@ -81,7 +81,7 @@ def shape_text(s):
 LJ = lambda n: n[-2:] in ('_i', '_m', 'ih', 'mh') or n == 'tatweel'       # يتصل يساراً بما بعده
 RJ = lambda n: n[-2:] in ('_m', '_f', 'mh') or n == 'tatweel'             # يتصل يميناً بما قبله
 LAP = 8                                                                   # تداخل الوصلة مع الجار كي لا يظهر خط شعري بين الحرفين
-MOVE = {}                                                                 # إزاحة علامة في شكل بعينه: (الهيكل, العلامة): (x, y)
+MOVE = {('beh_i', 'dot2', 'bot'): (-lerp(36, 14), 0), **{(n, 'hamza', 'top'): (0, -lerp(48, 20)) for n in ('alef', 'alef_f', 'lamalef', 'lamalef_f')}}      # إزاحة علامة في شكل بعينه: (الهيكل, العلامة, المرساة): (x, y)
 def _solid(p): return pathops.op(p, pathops.Path(), OP.UNION, fix_winding=True)
 @functools.lru_cache(None)
 def nest(nm, m, a):
@@ -96,7 +96,7 @@ def parts(nm, mk=()):
     q = G[nm]; o = [(nm, _solid(pathops.op(q.ink, rect(-LAP, 3), OP.UNION, fix_winding=True)) if LJ(nm) else q.ink)]
     for m, a in mk:
         if m == 'dot3b' and 'bot3' in q.a: continue                       # چ داخل الكاسة: نقاط أصغر
-        if m in G and a in q.a: x, y = q.a[a]; y -= 0 if a[:3] != 'bot' or a == 'bot3' or nm in ('hah', 'hah_f') else HT[m]; dx, dy = MOVE.get((nm, m)) or (nest(nm, m, a) if m == 'dot3s' or nm in ('hah', 'hah_f') and a == 'bot' else (0, 0)); o.append((m, G[m].ink.transform(1, 0, 0, 1, x+dx-G[m].adv/2, y+dy)))
+        if m in G and a in q.a: x, y = q.a[a]; y -= 0 if a[:3] != 'bot' or a == 'bot3' or nm in ('hah', 'hah_f') else HT[m]; dx, dy = MOVE.get((nm, m, a)) or (nest(nm, m, a) if m == 'dot3s' or nm in ('hah', 'hah_f') and a == 'bot' else (0, 0)); o.append((m, G[m].ink.transform(1, 0, 0, 1, x+dx-G[m].adv/2, y+dy)))
     return o
 def pts(cs, n=14, d=0):
     """عينات المحيط. d: أقصى بعد بين عينتين (0 = بلا حد)"""
@@ -121,7 +121,7 @@ def sb(nm):
     if nm in ('space', 'tatweel') or nm in HAR.values() or nm[:3] == 'dot' or not len(p): return 0, 0
     for side, j in (('l', LJ(nm)), ('r', RJ(nm))):
         if j: r.append(0); continue
-        v = _far(p, side, q.adv); m = v.min(); op = np.minimum(v[MID_]-m, 170).mean()-10; r.append(round((max(44, EDGE+8-.2*op) if nm in DIG else max(30, EDGE-.15*op) if nm in PUNV else max(-OVER, EDGE-EDGEK*op))-m))
+        v = _far(p, side, q.adv); m = v.min(); op = np.minimum(v[MID_]-m, 170).mean()-10; r.append(round((max(56, EDGE+20-.2*op) if nm in DIG else (EDGE+34 if nm == 'colon' else EDGE+16) if nm in ('colon', 'period', 'comma', 'semicolon', 'exclam', 'question') else max(30, EDGE-.15*op) if nm in PUNV else max(-OVER, EDGE-EDGEK*op))-m))
     return tuple(r)
 @functools.lru_cache(None)
 def adv(nm): return SPACE if nm == 'space' else round(G[nm].adv)+sum(sb(nm))
@@ -139,7 +139,7 @@ def profile(nm, mk, side, wide=True):
         for k in range(1, 5): w[k:] = np.minimum(w[k:], v[:-k]+k*3); w[:-k] = np.minimum(w[:-k], v[k:]+k*3)
     return w
 # ── التقنين: أقرب مسافة AIR بين حافتين متوازيتين، وتصغر كلما انفتح الفراغ بينهما، ولا تقل عن NEAR ──
-AIR, AIRK, NEAR, UNDER = lerp(112, 84), .3, lerp(66, 48), 82
+AIR, AIRK, NEAR, UNDER = lerp(138, 124), .36, lerp(84, 64), 82
 DIG = {f'n{i}' for i in range(10)}; NOKERN = {'space', 'tatweel', '?'}
 @functools.lru_cache(None)
 def kern(a, am, c, cm):

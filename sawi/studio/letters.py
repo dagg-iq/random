@@ -180,8 +180,8 @@ def _(x,P): F['keh'][0](x,P); x.line(680,935)
 def dot(x,P,cx,cy,k=1): d=P.dot*k; c,s=d*math.cos(math.radians(CT)),d*math.sin(math.radians(CT)); x.shape(C(cx-c,cy-s),C(cx+s,cy-c),C(cx+c,cy+s),C(cx-s,cy+c))   # مائلة بزاوية القطع نفسها
 def dots(n,ps):
     def f(x,P):
-        d=P.dot; x.adv=d*2*(1 if len(ps)==1 else 2.06)
-        for a,b in ps: dot(x,P,x.adv/2+a*d*1.06,d+b*d)
+        d=P.dot; f=lerp(1.2,1.05,P.w); x.adv=d*2*(1 if len(ps)==1 else 1+f)
+        for a,b in ps: dot(x,P,x.adv/2+a*d*f,d+b*d)
     F[n]=(f,100,{})
 dots('dot1',[(0,0)]); dots('dot2',[(-1,0),(1,0)]); dots('dot3',[(-1,0),(1,0),(0,1.5)]); dots('dot3b',[(-1,1.5),(1,1.5),(0,0)])
 @g('hamza',268)

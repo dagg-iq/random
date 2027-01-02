@@ -23,6 +23,7 @@ for c in CH:
         if not f and len(c) == 1: cmap[ord(c)] = n
         if f in ('_i', '_m') and k[0]+'h' in G: put(n+'.high', full(k[0]+'h', k[1]), adv(k[0]+'h')); idx[n+'.high'] = (k[0]+'h', k[1])
 for c in PUN:
+    if c == '%': continue                                                 # من اللاتينية
     g_ = PUN[MIR.get(c, c)]
     if g_ == 'space' or g_ not in G: continue
     if g_ not in glyphs: put(g_, full(g_), adv(g_)); idx[g_] = (g_, ())
@@ -36,7 +37,7 @@ for u in range(0xFE80, 0xFEFD):                                           # صي
 import uharfbuzz as hb; from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; from fontTools.pens.recordingPen import DecomposingRecordingPen; from fontTools.pens.qu2cuPen import Qu2CuPen
 STYLE = sys.argv[1]; WGHT = WEIGHTS[STYLE][0]; LK = []
 def latin():
-    f = instantiateVariableFont(TTFont(os.path.join(ROOT, 'studio', 'Inter.ttf')), {'wght': WGHT, 'opsz': 20 if WGHT < 600 else 32}); tmp = f'/tmp/sawi-inter-{STYLE}.ttf'; f.save(tmp); cm = f.getBestCmap(); gs = f.getGlyphSet(); k = A/f['OS/2'].sCapHeight; nm = {}
+    f = instantiateVariableFont(TTFont(os.path.join(ROOT, 'studio', 'Inter.ttf')), {'wght': {700: 630, 900: 750}.get(WGHT, WGHT), 'opsz': 20 if WGHT < 600 else 32}); tmp = f'/tmp/sawi-inter-{STYLE}.ttf'; f.save(tmp); cm = f.getBestCmap(); gs = f.getGlyphSet(); k = A/f['OS/2'].sCapHeight; nm = {}
     for u in [*range(0x21, 0x7f), *range(0xA1, 0x180), 0x192, 0x218, 0x219, 0x21A, 0x21B, 0x20AC, 0x2122, 0x2190, 0x2191, 0x2192, 0x2193, 0x2260, 0x2264, 0x2265]:
         if u in cmap or u not in cm: continue
         r = DecomposingRecordingPen(gs); gs[cm[u]].draw(r); o = []; cur = 0
@@ -127,7 +128,7 @@ def otf():
                 else: p.curveTo(*map(f, s[1:]))
             p.closePath(); xs += [f(z)[0] for s in cc for z in (s[0], s[-1])]
         cs[n] = p.getCharString(); mt[n] = (w, min(xs) if xs else 0)
-    hi, lo, mhi, mlo = extent(); asc, dsc = 1020, -460
+    hi, lo, mhi, mlo = extent(); asc, dsc = 1020, -480
     ps = f'Sawi-{STYLE}'; rib = STYLE in ('Regular', 'Bold'); fam = 'Sawi' if rib else f'Sawi {STYLE}'; sub = STYLE if rib else 'Regular'
     fb.setupCFF(ps, {'FullName': f'Sawi {STYLE}', 'FamilyName': 'Sawi', 'Weight': STYLE, 'version': '1.000'}, cs, {'BlueValues': [-12, 0, A, A+12], 'StdHW': round(B), 'StdVW': round(P.S)}); fb.setupHorizontalMetrics(mt); fb.setupHorizontalHeader(ascent=asc, descent=dsc, lineGap=0)
     fb.setupNameTable({'copyright': 'Arabic: Copyright 2027 The Sawi Project Authors. Latin: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)', 'familyName': fam, 'styleName': sub, 'uniqueFontIdentifier': f'1.000;{ps}', 'fullName': f'Sawi {STYLE}', 'version': 'Version 1.000', 'psName': ps, 'typographicFamily': 'Sawi', 'typographicSubfamily': STYLE,
