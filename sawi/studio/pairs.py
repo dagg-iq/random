@@ -69,17 +69,20 @@ def marks():
             w = 'ـ'*(CH[a][1] != 0)+a+h+c+k+'ـ'*bool(CH[c][1]); o, _ = layout(w); n += 1; it = []; q = -1
             for cs, x, nm, ad in o:
                 if nm not in HAR.values(): q += 1
-                it.append((q, nm in HAR.values(), nm, x, cs))
+                it.append((q, nm in HAR.values(), nm, x, hk(cs)))
             for p, s in itertools.combinations(it, 2):
                 if not (p[1] or s[1]): continue
-                A_, C_ = hp(p), hp(s); b, e = A_.bounds, C_.bounds
-                if near((b[0]+p[3], b[1], b[2]+p[3], b[3]), (e[0]+s[3], e[1], e[2]+s[3], e[3])) and (d := A_.distance(sa.translate(C_, s[3]-p[3], 0))) < 6: r.setdefault((p[2], s[2], 'نفسه' if p[0] == s[0] else 'جاره'), []).append((round(d, 1), w))
+                b, e = _h[p[4]].bounds, _h[s[4]].bounds
+                if near((b[0]+p[3], b[1], b[2]+p[3], b[3]), (e[0]+s[3], e[1], e[2]+s[3], e[3])) and (d := apart(p[4], s[4], round(s[3]-p[3], 3))) < 6: r.setdefault((p[2], s[2], 'نفسه' if p[0] == s[0] else 'جاره'), []).append((round(d, 1), w))
     return n, r
 _h = {}
-def hp(p):
-    k = repr(p[4])
-    if k not in _h: _h[k] = poly(p[4])
-    return _h[k]
+def hk(cs):
+    """مفتاح الحبر، ويُحسب مضلعه مرة واحدة"""
+    k = repr(cs)
+    if k not in _h: _h[k] = poly(cs)
+    return k
+@functools.lru_cache(None)
+def apart(a, c, dx): return _h[a].distance(sa.translate(_h[c], dx, 0))
 def words():
     for a, c in itertools.product(LET, LET):
         for p, n in itertools.product(('', 'ـ'), ('', 'ـ')): yield p*(CH[a][1] != 0)+a+c+n*bool(CH[c][1])
